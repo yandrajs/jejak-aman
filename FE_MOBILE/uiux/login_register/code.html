@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Login / Register</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#007230",
+                        "tertiary-fixed-dim": "#ffb690",
+                        "secondary-container": "#7cf994",
+                        "surface-container-low": "#f1f3ff",
+                        "primary-fixed": "#b1f2be",
+                        "background": "#f9f9ff",
+                        "on-primary-fixed": "#00210d",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#005320",
+                        "on-secondary-fixed": "#002109",
+                        "surface-tint": "#2e6a41",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#14532d",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "on-tertiary-fixed": "#341100",
+                        "tertiary": "#572200",
+                        "secondary-fixed-dim": "#62df7d",
+                        "surface-container-high": "#e1e8ff",
+                        "primary-fixed-dim": "#96d5a3",
+                        "error-container": "#ffdad6",
+                        "surface": "#f9f9ff",
+                        "surface-container": "#e9edff",
+                        "on-error-container": "#93000a",
+                        "on-surface-variant": "#404941",
+                        "tertiary-fixed": "#ffdbca",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#edf0ff",
+                        "surface-variant": "#d9e2fc",
+                        "surface-container-highest": "#d9e2fc",
+                        "on-primary-fixed-variant": "#12512c",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#006e2d",
+                        "tertiary-container": "#7a3300",
+                        "on-background": "#121b2e",
+                        "outline": "#717970",
+                        "secondary-fixed": "#7ffc97",
+                        "surface-dim": "#d1daf4",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-primary": "#96d5a3",
+                        "outline-variant": "#c0c9be",
+                        "on-primary-container": "#87c695",
+                        "primary": "#003b1b",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#273044",
+                        "on-surface": "#121b2e",
+                        "on-tertiary-container": "#ffa06c",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "24px",
+                        "stack-lg": "40px",
+                        "stack-sm": "12px",
+                        "margin-mobile": "20px",
+                        "gutter": "16px",
+                        "margin-desktop": "40px",
+                        "touch-target-min": "48px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col md:flex-row font-body-md">
+<!-- Desktop: Background Image Split -->
+<div class="hidden md:block md:w-1/2 relative bg-surface-container">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A sweeping, dramatic view of a lush Indonesian mountain range at dawn. The scene is bathed in soft, misty light, emphasizing the rugged terrain and dense forest canopy. The overall mood is adventurous yet serene, with deep forest greens and soft morning sunlight dominating the palette, reflecting a professional outdoor aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDHdwHpNObACtkOtO4zSx3KLwwDX9nhcEb_YxHB-glr_-qSqqOL1n4cVgd0TB_Yo0GOpk7UllO3OiGaxEpQKarfOBav-opHvsDArNXYVnfBtbbo_0VRexS3_2hj_JCUJtai31CrC11xACoK_6LB10DXPTjKAQVTXRxPjBYvUausVyvFZCd6yl8ush1e4aLTiIk8wu5-BK2wwwe7a1hLXnYozwmBpdaZZNGP2ioR3AMSGwR7jaxKE1rC')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="absolute bottom-margin-desktop left-margin-desktop text-on-primary">
+<h2 class="font-headline-lg text-headline-lg mb-stack-sm">JejakAman</h2>
+<p class="font-body-lg text-body-lg opacity-90 max-w-md">Your trusted partner for safe and reliable outdoor navigation in rugged terrain.</p>
+</div>
+</div>
+<!-- Mobile/Desktop: Login Container -->
+<div class="flex-1 flex flex-col justify-center px-margin-mobile py-stack-lg md:px-margin-desktop w-full max-w-[500px] mx-auto md:max-w-none">
+<!-- Mobile Header (Hidden on Desktop split) -->
+<div class="md:hidden mb-stack-md text-center">
+<div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-container text-on-primary-container mb-stack-sm">
+<span class="material-symbols-outlined text-4xl" data-weight="fill" style="font-variation-settings: 'FILL' 1;">landscape</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-primary font-bold tracking-tight">JejakAman</h1>
+</div>
+<div class="mb-stack-lg text-center md:text-left">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg mb-stack-sm">Welcome back</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Sign in to sync your routes and tracking history.</p>
+</div>
+<form class="flex flex-col gap-stack-md w-full">
+<!-- Email Field -->
+<div class="flex flex-col gap-base">
+<label class="font-label-lg text-label-lg text-on-surface" for="email">Email or Username</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">person</span>
+<input class="w-full h-touch-target-min pl-12 pr-4 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none transition-colors font-body-md text-body-md text-on-surface" id="email" placeholder="hikers_name@email.com" type="text"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-base">
+<div class="flex justify-between items-center">
+<label class="font-label-lg text-label-lg text-on-surface" for="password">Password</label>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Forgot?</a>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">lock</span>
+<input class="w-full h-touch-target-min pl-12 pr-4 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none transition-colors font-body-md text-body-md text-on-surface" id="password" placeholder="••••••••" type="password"/>
+</div>
+</div>
+<!-- Buttons -->
+<div class="flex flex-col gap-stack-sm mt-stack-sm">
+<button class="w-full h-touch-target-min bg-primary text-on-primary font-label-lg text-label-lg rounded-full hover:bg-on-secondary-fixed-variant transition-colors flex items-center justify-center gap-2" type="submit">
+                    Masuk
+                </button>
+<button class="w-full h-touch-target-min bg-surface-container-lowest text-primary border border-primary font-label-lg text-label-lg rounded-full hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2" type="button">
+                    Daftar
+                </button>
+</div>
+</form>
+<!-- Divider -->
+<div class="flex items-center gap-4 my-stack-md">
+<div class="h-px bg-outline-variant flex-1"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">atau</span>
+<div class="h-px bg-outline-variant flex-1"></div>
+</div>
+<!-- Offline Action -->
+<div class="bg-surface-container rounded-xl p-gutter border border-outline-variant text-center md:text-left flex flex-col md:flex-row items-center gap-gutter">
+<div class="flex-shrink-0 w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">cloud_off</span>
+</div>
+<div class="flex-1">
+<h3 class="font-label-lg text-label-lg mb-1">Lanjutkan Offline</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-3">An account is optional. You can use core tracking and maps immediately for your safety.</p>
+<button class="w-full md:w-auto h-touch-target-min px-6 bg-secondary text-on-secondary font-label-lg text-label-lg rounded-full hover:bg-on-secondary-fixed-variant transition-colors flex items-center justify-center gap-2">
+                    Continue Without Account
+                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

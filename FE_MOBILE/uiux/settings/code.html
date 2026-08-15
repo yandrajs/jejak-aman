@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#14532d",
+                        "outline-variant": "#c0c9be",
+                        "surface-container": "#e9edff",
+                        "surface-dim": "#d1daf4",
+                        "on-background": "#121b2e",
+                        "inverse-surface": "#273044",
+                        "tertiary-fixed-dim": "#ffb690",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#005320",
+                        "on-surface": "#121b2e",
+                        "tertiary": "#572200",
+                        "secondary-container": "#7cf994",
+                        "on-secondary-container": "#007230",
+                        "surface-container-highest": "#d9e2fc",
+                        "primary-fixed": "#b1f2be",
+                        "secondary-fixed": "#7ffc97",
+                        "background": "#f9f9ff",
+                        "surface-container-low": "#f1f3ff",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#87c695",
+                        "inverse-primary": "#96d5a3",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#002109",
+                        "tertiary-fixed": "#ffdbca",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "surface-tint": "#2e6a41",
+                        "on-tertiary-fixed": "#341100",
+                        "surface-container-high": "#e1e8ff",
+                        "secondary-fixed-dim": "#62df7d",
+                        "on-primary-fixed-variant": "#12512c",
+                        "primary": "#003b1b",
+                        "on-tertiary-container": "#ffa06c",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#96d5a3",
+                        "on-primary-fixed": "#00210d",
+                        "surface-bright": "#f9f9ff",
+                        "secondary": "#006e2d",
+                        "on-surface-variant": "#404941",
+                        "tertiary-container": "#7a3300",
+                        "surface": "#f9f9ff",
+                        "outline": "#717970",
+                        "surface-variant": "#d9e2fc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "base": "8px",
+                        "margin-mobile": "20px",
+                        "touch-target-min": "48px",
+                        "margin-desktop": "40px",
+                        "stack-sm": "12px",
+                        "stack-lg": "40px",
+                        "stack-md": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #f9f9ff;
+            color: #121b2e;
+        }
+        /* Custom toggle switch styling */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #003b1b;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #003b1b;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface pb-24 font-body-md antialiased md:pb-0">
+<!-- TopAppBar -->
+<header class="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-margin-mobile h-touch-target-min fixed top-0 z-50 md:hidden">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="cloud_off">cloud_off</span>
+<span class="text-headline-md font-headline-md font-bold text-secondary">JejakAman</span>
+</div>
+<div class="flex items-center">
+<span class="text-label-lg font-label-lg text-primary bg-surface-container-low px-2 py-1 rounded">GPS • 85%</span>
+</div>
+</header>
+<!-- Desktop Navigation (Hidden on Mobile) -->
+<nav class="hidden md:flex bg-surface border-b border-outline-variant h-16 items-center px-margin-desktop fixed w-full top-0 z-50 shadow-sm">
+<div class="flex items-center gap-2 mr-8">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="cloud_off">cloud_off</span>
+<span class="text-headline-md font-headline-md font-bold text-secondary">JejakAman</span>
+</div>
+<div class="flex gap-6 items-center">
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span> Home
+            </a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="terrain">terrain</span> Hiking
+            </a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span> History
+            </a>
+<a class="text-primary font-label-lg text-label-lg bg-surface-container-low px-3 py-1.5 rounded-lg flex items-center gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span> Settings
+            </a>
+</div>
+<div class="ml-auto flex items-center gap-4">
+<span class="text-label-lg font-label-lg text-primary bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant">GPS • 85%</span>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-20 px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto pb-stack-lg mt-4 md:mt-12">
+<h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg mb-stack-md text-primary">Settings</h1>
+<!-- Settings Layout: Grid for Desktop, Stack for Mobile -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-stack-md">
+<!-- Left Column / Main List -->
+<div class="md:col-span-8 flex flex-col gap-stack-md">
+<!-- Account Section -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+<h2 class="text-label-lg font-label-lg text-on-surface-variant mb-3 uppercase tracking-wider">Account</h2>
+<div class="flex items-center gap-4 p-2 hover:bg-surface-container-low rounded-lg cursor-pointer transition-colors">
+<div class="w-12 h-12 bg-primary-container rounded-full flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</div>
+<div class="flex-1">
+<p class="font-body-lg text-body-lg text-on-surface">Alex Hiker</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage Profile &amp; Account</p>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="chevron_right">chevron_right</span>
+</div>
+</section>
+<!-- Safety Features -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+<h2 class="text-label-lg font-label-lg text-on-surface-variant mb-3 uppercase tracking-wider flex items-center gap-2">
+<span class="material-symbols-outlined text-error" data-icon="security" style="font-variation-settings: 'FILL' 1;">security</span>
+                        Safety Features
+                    </h2>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between p-2 hover:bg-surface-container-low rounded-lg transition-colors">
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Inactivity Alerts</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Notify contacts if stationary for too long</p>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in h-touch-target-min flex items-center justify-center">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 top-1/2 -translate-y-1/2 right-6 transition-all duration-300 border-outline-variant" id="toggle1" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-primary cursor-pointer w-12 transition-all duration-300" for="toggle1"></label>
+</div>
+</div>
+<div class="h-px bg-outline-variant/30 w-full my-1"></div>
+<div class="flex items-center justify-between p-2 hover:bg-surface-container-low rounded-lg transition-colors cursor-pointer">
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Check-in Intervals</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Every 30 minutes</p>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Connectivity -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+<h2 class="text-label-lg font-label-lg text-on-surface-variant mb-3 uppercase tracking-wider">Connectivity &amp; Location</h2>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between p-2 hover:bg-surface-container-low rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="bluetooth">bluetooth</span>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Group Mode (Bluetooth)</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Ping nearby hikers</p>
+</div>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in h-touch-target-min flex items-center justify-center">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 top-1/2 -translate-y-1/2 right-6 transition-all duration-300 border-outline-variant" id="toggle2" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-primary cursor-pointer w-12 transition-all duration-300" for="toggle2"></label>
+</div>
+</div>
+<div class="h-px bg-outline-variant/30 w-full my-1"></div>
+<div class="flex items-center justify-between p-2 hover:bg-surface-container-low rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="location_on">location_on</span>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">High Accuracy GPS</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Uses more battery</p>
+</div>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in h-touch-target-min flex items-center justify-center">
+<input class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 top-1/2 -translate-y-1/2 right-0 border-primary transition-all duration-300" id="toggle3" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-outline-variant cursor-pointer w-12 transition-all duration-300" for="toggle3"></label>
+</div>
+</div>
+<div class="h-px bg-outline-variant/30 w-full my-1"></div>
+<div class="flex items-center justify-between p-2 hover:bg-surface-container-low rounded-lg transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="map">map</span>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Offline Maps</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Manage downloaded regions</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column / Secondary Info -->
+<div class="md:col-span-4 flex flex-col gap-stack-md">
+<!-- Emergency Contacts -->
+<section class="bg-error-container rounded-xl border border-error/20 p-4">
+<h2 class="text-label-lg font-label-lg text-on-error-container mb-3 uppercase tracking-wider flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="contact_emergency">contact_emergency</span>
+                        Emergency Contacts
+                    </h2>
+<div class="flex flex-col gap-3">
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/50">
+<p class="font-body-lg text-body-lg font-semibold text-on-surface">Wife (Sarah)</p>
+<p class="font-body-md text-body-md text-on-surface-variant">+62 812-3456-7890</p>
+</div>
+<button class="flex items-center justify-center gap-2 w-full h-touch-target-min border-2 border-primary text-primary rounded-lg font-label-lg text-label-lg hover:bg-primary hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span> Add Contact
+                        </button>
+</div>
+</section>
+<!-- About & Support -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+<h2 class="text-label-lg font-label-lg text-on-surface-variant mb-3 uppercase tracking-wider">About</h2>
+<div class="flex flex-col gap-1">
+<a class="p-2 hover:bg-surface-container-low rounded-lg transition-colors font-body-md text-body-md text-on-surface flex justify-between items-center h-touch-target-min" href="#">
+                            Help &amp; Support <span class="material-symbols-outlined text-sm text-outline" data-icon="open_in_new">open_in_new</span>
+</a>
+<a class="p-2 hover:bg-surface-container-low rounded-lg transition-colors font-body-md text-body-md text-on-surface flex justify-between items-center h-touch-target-min" href="#">
+                            Privacy Policy <span class="material-symbols-outlined text-sm text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+<a class="p-2 hover:bg-surface-container-low rounded-lg transition-colors font-body-md text-body-md text-on-surface flex justify-between items-center h-touch-target-min" href="#">
+                            Terms of Service <span class="material-symbols-outlined text-sm text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/50 text-center">
+<p class="text-label-sm font-label-sm text-on-surface-variant">JejakAman v2.1.4</p>
+</div>
+</section>
+<!-- Sign Out Button -->
+<button class="flex items-center justify-center gap-2 w-full h-touch-target-min border border-outline text-on-surface-variant rounded-lg font-label-lg text-label-lg hover:bg-surface-container-highest transition-colors mt-auto">
+<span class="material-symbols-outlined" data-icon="logout">logout</span> Sign Out
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-2 border-t border-outline-variant bg-surface z-50 md:hidden h-[72px]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" data-icon="home">home</span>
+<span class="text-label-sm font-label-sm mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" data-icon="terrain">terrain</span>
+<span class="text-label-sm font-label-sm mt-1">Hiking</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform" data-icon="history">history</span>
+<span class="text-label-sm font-label-sm mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="text-label-sm font-label-sm mt-1 font-semibold">Settings</span>
+</a>
+</nav>
+<script>
+        // Simple script to handle toggle visual states if needed beyond CSS
+        document.querySelectorAll('.toggle-checkbox').forEach(toggle => {
+            toggle.addEventListener('change', function() {
+                if(this.checked) {
+                    this.classList.replace('right-0', 'right-6');
+                    this.classList.replace('border-primary', 'border-outline-variant');
+                    this.nextElementSibling.classList.replace('bg-outline-variant', 'bg-primary');
+                } else {
+                    this.classList.replace('right-6', 'right-0');
+                    this.classList.replace('border-outline-variant', 'border-primary');
+                    this.nextElementSibling.classList.replace('bg-primary', 'bg-outline-variant');
+                }
+            });
+            // Initialize state based on checked attribute
+             if(!toggle.checked) {
+                    toggle.classList.remove('right-6', 'border-outline-variant');
+                    toggle.classList.add('right-0', 'border-primary');
+                    toggle.nextElementSibling.classList.remove('bg-primary');
+                    toggle.nextElementSibling.classList.add('bg-outline-variant');
+             }
+        });
+    </script>
+</body></html>

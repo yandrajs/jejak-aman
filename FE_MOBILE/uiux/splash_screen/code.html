@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Splash Screen</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-container": "#007230",
+                    "tertiary-fixed-dim": "#ffb690",
+                    "secondary-container": "#7cf994",
+                    "surface-container-low": "#f1f3ff",
+                    "primary-fixed": "#b1f2be",
+                    "background": "#f9f9ff",
+                    "on-primary-fixed": "#00210d",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#005320",
+                    "on-secondary-fixed": "#002109",
+                    "surface-tint": "#2e6a41",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-container": "#14532d",
+                    "on-tertiary-fixed-variant": "#783200",
+                    "on-tertiary-fixed": "#341100",
+                    "tertiary": "#572200",
+                    "secondary-fixed-dim": "#62df7d",
+                    "surface-container-high": "#e1e8ff",
+                    "primary-fixed-dim": "#96d5a3",
+                    "error-container": "#ffdad6",
+                    "surface": "#f9f9ff",
+                    "surface-container": "#e9edff",
+                    "on-error-container": "#93000a",
+                    "on-surface-variant": "#404941",
+                    "tertiary-fixed": "#ffdbca",
+                    "error": "#ba1a1a",
+                    "inverse-on-surface": "#edf0ff",
+                    "surface-variant": "#d9e2fc",
+                    "surface-container-highest": "#d9e2fc",
+                    "on-primary-fixed-variant": "#12512c",
+                    "on-secondary": "#ffffff",
+                    "secondary": "#006e2d",
+                    "tertiary-container": "#7a3300",
+                    "on-background": "#121b2e",
+                    "outline": "#717970",
+                    "secondary-fixed": "#7ffc97",
+                    "surface-dim": "#d1daf4",
+                    "surface-bright": "#f9f9ff",
+                    "inverse-primary": "#96d5a3",
+                    "outline-variant": "#c0c9be",
+                    "on-primary-container": "#87c695",
+                    "primary": "#003b1b",
+                    "on-error": "#ffffff",
+                    "inverse-surface": "#273044",
+                    "on-surface": "#121b2e",
+                    "on-tertiary-container": "#ffa06c",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-md": "24px",
+                    "stack-lg": "40px",
+                    "stack-sm": "12px",
+                    "margin-mobile": "20px",
+                    "gutter": "16px",
+                    "margin-desktop": "40px",
+                    "touch-target-min": "48px",
+                    "base": "8px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "headline-xl": ["Inter"],
+                    "label-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>.mountain-bg {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuAm6coEAly8fRsmKizxvhTYtDemCqOU5mX8OU-YL_Klj3-z5Eg74-jEGFmB04BQ1kAg4MnCB_0FwSzGELIVeM7ADtZgp0maDc2M58fJHFLLKHEMzMcCoSRy9yOHVgK_TLidwsSHpTAhrOaeHJlmOlvwBo1KvgwtPgdHrntw2mPhA3sA2zZvUYQ_Dyvp7iVRKWubz_qeqK_5hIyC6TOmjx4ufO7vQkusYeBONI7T_vnnh1x7DUhmhMrH);
+    background-size: cover;
+    background-position: bottom center;
+    background-repeat: no-repeat;
+    opacity: 0.15;
+    z-index: 0;
+    pointer-events: none
+    }
+.fade-in-up {
+    animation: fadeInUp 1s ease-out forwards;
+    opacity: 0;
+    transform: translatey(20px)
+    }
+.fade-in-delay-1 {
+    animation-delay: 0.3s
+    }
+.fade-in-delay-2 {
+    animation-delay: 0.6s
+    }
+.fade-in-delay-3 {
+    animation-delay: 0.9s
+    }
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        }
+    }</style>
+</head>
+<body class="bg-primary flex flex-col min-h-screen relative overflow-hidden">
+<!-- Minimal Subtle Mountain Background -->
+<div class="absolute inset-0 mountain-bg" data-alt="A minimalist, monochromatic mountain silhouette vector graphic, styled in dark forest green against a transparent background, perfect for a subtle app splash screen overlay."></div>
+<!-- Main Content Canvas (Splash Screen) -->
+<main class="flex-grow flex flex-col items-center justify-center relative z-10 px-margin-mobile pb-stack-lg pt-[15vh]">
+<!-- Logo -->
+<div class="mb-stack-md fade-in-up fade-in-delay-1 w-[180px] h-[180px] md:w-[240px] md:h-[240px] bg-white rounded-full flex items-center justify-center shadow-lg p-2">
+<img alt="JejakAman Logo" class="w-full h-full object-contain rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8_Z4wXpOArGCOnbjm-uj-GIfJ6sWoDXD1VnlH11XeU3h12-B3rAZhlAC0xRWHlKb8Ti7ofyxBKTpwBOcDsyFYU51js-vDbf81dTgh2SGo_m5JapraV3j-g3aVm1Y_JBUxYlkoaPEhvW_dtb7lIQ5ZprzKp9CtgJpzrq-oHskKIX12W0nV0LYWW6f3GTrfjyooLGojl1uPBO_VgTPNSfepCybW6LOePOzlV4M3WPVDb9sL6mFp2d_RHrO18TRKmp4SvQ"/>
+</div>
+<!-- App Name -->
+<h1 class="text-on-primary font-headline-xl text-headline-xl text-center mb-stack-sm fade-in-up fade-in-delay-2 tracking-tight">
+            JejakAman
+        </h1>
+<!-- Tagline -->
+<p class="text-primary-fixed-dim font-body-lg text-body-lg text-center fade-in-up fade-in-delay-3 max-w-sm px-gutter">
+            Tetap Terhubung. Tetap Aman.
+        </p>
+<!-- Loading Indicator (Optional but good UX for a splash screen) -->
+<div class="mt-stack-lg fade-in-up fade-in-delay-3 flex flex-col items-center">
+<div class="w-12 h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed animate-pulse rounded-full w-1/2"></div>
+</div>
+<span class="text-primary-fixed-dim font-label-sm text-label-sm mt-base opacity-70 uppercase tracking-widest">Memuat...</span>
+</div>
+</main>
+<!-- Navigation Shell suppressed on splash screen as per mandate -->
+</body></html>

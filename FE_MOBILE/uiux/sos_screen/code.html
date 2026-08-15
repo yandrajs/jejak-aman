@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Darurat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-container": "#14532d",
+                        "outline-variant": "#c0c9be",
+                        "surface-container": "#e9edff",
+                        "surface-dim": "#d1daf4",
+                        "on-background": "#121b2e",
+                        "inverse-surface": "#273044",
+                        "tertiary-fixed-dim": "#ffb690",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#005320",
+                        "on-surface": "#121b2e",
+                        "tertiary": "#572200",
+                        "secondary-container": "#7cf994",
+                        "on-secondary-container": "#007230",
+                        "surface-container-highest": "#d9e2fc",
+                        "primary-fixed": "#b1f2be",
+                        "secondary-fixed": "#7ffc97",
+                        "background": "#f9f9ff",
+                        "surface-container-low": "#f1f3ff",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#87c695",
+                        "inverse-primary": "#96d5a3",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#002109",
+                        "tertiary-fixed": "#ffdbca",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "surface-tint": "#2e6a41",
+                        "on-tertiary-fixed": "#341100",
+                        "surface-container-high": "#e1e8ff",
+                        "secondary-fixed-dim": "#62df7d",
+                        "on-primary-fixed-variant": "#12512c",
+                        "primary": "#003b1b",
+                        "on-tertiary-container": "#ffa06c",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#96d5a3",
+                        "on-primary-fixed": "#00210d",
+                        "surface-bright": "#f9f9ff",
+                        "secondary": "#006e2d",
+                        "on-surface-variant": "#404941",
+                        "tertiary-container": "#7a3300",
+                        "surface": "#f9f9ff",
+                        "outline": "#717970",
+                        "surface-variant": "#d9e2fc"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "gutter": "16px",
+                        "base": "8px",
+                        "margin-mobile": "20px",
+                        "touch-target-min": "48px",
+                        "margin-desktop": "40px",
+                        "stack-sm": "12px",
+                        "stack-lg": "40px",
+                        "stack-md": "24px"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    fontSize: {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .pulse-animation {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; box-shadow: 0 0 0 0 rgba(186, 26, 26, 0.7); }
+            70% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 20px rgba(186, 26, 26, 0); }
+            100% { transform: scale(0.8); opacity: 0.5; box-shadow: 0 0 0 0 rgba(186, 26, 26, 0); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md overflow-x-hidden selection:bg-error selection:text-on-error">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center w-full px-margin-mobile h-touch-target-min fixed top-0 z-40 transition-colors duration-200">
+<div class="flex items-center gap-gutter">
+<button aria-label="Offline Mode" class="text-primary dark:text-primary-fixed-dim hover:bg-surface-container-low dark:hover:bg-surface-container-highest rounded-full p-2 -ml-2 flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined" data-icon="cloud_off">cloud_off</span>
+</button>
+<h1 class="text-headline-md font-headline-md font-bold text-secondary dark:text-secondary-fixed">JejakAman</h1>
+</div>
+<div class="flex items-center gap-base text-primary dark:text-primary-fixed-dim text-label-lg font-label-lg bg-surface-container-low dark:bg-surface-container-highest px-3 py-1.5 rounded-full">
+<span class="material-symbols-outlined text-[18px]">satellite_alt</span>
+<span>GPS • 85%</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[calc(var(--spacing-touch-target-min)+var(--spacing-margin-mobile))] pb-[calc(100px+var(--spacing-margin-mobile))] px-margin-mobile flex flex-col gap-stack-lg max-w-3xl mx-auto w-full">
+<!-- Page Title & Status -->
+<section class="flex flex-col items-center text-center gap-stack-sm pt-4">
+<div class="inline-flex items-center justify-center bg-error-container text-on-error-container p-4 rounded-full mb-2">
+<span class="material-symbols-outlined text-[40px]" data-icon="warning" data-weight="fill">warning</span>
+</div>
+<h2 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-error">Darurat</h2>
+<div class="bg-surface-container border border-error/30 rounded-xl p-4 flex gap-3 items-start w-full text-left shadow-sm">
+<span class="material-symbols-outlined text-error mt-0.5" data-icon="wifi_off">wifi_off</span>
+<p class="text-body-md font-body-md text-on-surface-variant leading-relaxed">
+                    Perangkat tidak memiliki koneksi internet. Informasi darurat tersimpan di perangkat dan dapat digunakan saat koneksi tersedia.
+                </p>
+</div>
+</section>
+<!-- Big Red SOS Button Area -->
+<section class="flex flex-col items-center justify-center py-stack-md">
+<div class="relative w-64 h-64 flex items-center justify-center mb-4">
+<!-- Pulsing Background Rings -->
+<div class="absolute inset-0 bg-error/10 rounded-full pulse-animation"></div>
+<div class="absolute inset-4 bg-error/20 rounded-full pulse-animation" style="animation-delay: 0.5s;"></div>
+<!-- Main Button -->
+<button aria-label="Activate SOS" class="relative z-10 w-48 h-48 bg-error hover:bg-[#a31515] active:bg-[#8f1212] text-on-error rounded-full flex flex-col items-center justify-center gap-2 shadow-xl shadow-error/30 transition-all duration-300 transform active:scale-95 border-4 border-error-container">
+<span class="material-symbols-outlined text-[64px]" data-icon="sos" data-weight="fill">sos</span>
+<span class="text-headline-md font-headline-md uppercase tracking-widest">SOS</span>
+</button>
+</div>
+<p class="text-label-lg font-label-lg text-error-container bg-error px-4 py-1.5 rounded-full uppercase tracking-wider animate-pulse">Tekan 3 Detik</p>
+</section>
+<!-- Emergency Information Grid (Bento Style) -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<h3 class="text-headline-md font-headline-md col-span-full border-b border-outline-variant pb-2 mb-2 text-on-surface">Data Tersimpan</h3>
+<!-- GPS Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-2">
+<div class="flex items-center gap-2 text-on-surface-variant text-label-sm font-label-sm uppercase tracking-wider">
+<span class="material-symbols-outlined text-[18px]" data-icon="location_on">location_on</span>
+                    Lokasi GPS Terakhir
+                </div>
+<div class="text-body-lg font-body-lg text-on-surface font-mono">
+                    -7.9328° S, 112.9530° E
+                </div>
+<div class="text-label-sm font-label-sm text-outline mt-auto pt-2 border-t border-surface-container-highest">
+                    Akurasi: ±5 meter
+                </div>
+</div>
+<!-- Time Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-2">
+<div class="flex items-center gap-2 text-on-surface-variant text-label-sm font-label-sm uppercase tracking-wider">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+                    Waktu Tercatat
+                </div>
+<div class="text-headline-md font-headline-md text-on-surface">
+                    14:32 <span class="text-body-md font-body-md text-on-surface-variant">WIB</span>
+</div>
+<div class="text-label-sm font-label-sm text-outline mt-auto pt-2 border-t border-surface-container-highest">
+                    12 Oktober 2023
+                </div>
+</div>
+<!-- Battery & Mode -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between col-span-1 md:col-span-2 md:flex-row gap-4">
+<div class="flex-1">
+<div class="flex items-center gap-2 text-on-surface-variant text-label-sm font-label-sm uppercase tracking-wider mb-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="battery_5_bar">battery_5_bar</span>
+                        Sisa Baterai
+                    </div>
+<div class="flex items-center gap-3">
+<span class="text-headline-md font-headline-md text-primary">85%</span>
+<div class="h-2 w-full max-w-[120px] bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 85%;"></div>
+</div>
+</div>
+</div>
+<div class="hidden md:block w-px bg-outline-variant"></div>
+<div class="flex-1">
+<div class="flex items-center gap-2 text-on-surface-variant text-label-sm font-label-sm uppercase tracking-wider mb-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="directions_walk">directions_walk</span>
+                        Mode Aktivitas
+                    </div>
+<div class="inline-flex items-center px-3 py-1 bg-surface-container-high text-on-surface rounded-lg text-body-md font-body-md font-medium border border-outline-variant">
+                        Hiking Terencana
+                    </div>
+</div>
+</div>
+</section>
+</main>
+<!-- Navigation suppressed as this is a transactional/emergency screen -->
+</body></html>

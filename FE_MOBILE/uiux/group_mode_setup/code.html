@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Group Mode Setup</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-container": "#14532d",
+                      "outline-variant": "#c0c9be",
+                      "surface-container": "#e9edff",
+                      "surface-dim": "#d1daf4",
+                      "on-background": "#121b2e",
+                      "inverse-surface": "#273044",
+                      "tertiary-fixed-dim": "#ffb690",
+                      "on-error-container": "#93000a",
+                      "error": "#ba1a1a",
+                      "on-secondary-fixed-variant": "#005320",
+                      "on-surface": "#121b2e",
+                      "tertiary": "#572200",
+                      "secondary-container": "#7cf994",
+                      "on-secondary-container": "#007230",
+                      "surface-container-highest": "#d9e2fc",
+                      "primary-fixed": "#b1f2be",
+                      "secondary-fixed": "#7ffc97",
+                      "background": "#f9f9ff",
+                      "surface-container-low": "#f1f3ff",
+                      "on-secondary": "#ffffff",
+                      "inverse-on-surface": "#edf0ff",
+                      "on-error": "#ffffff",
+                      "on-primary-container": "#87c695",
+                      "inverse-primary": "#96d5a3",
+                      "surface-container-lowest": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-fixed": "#002109",
+                      "tertiary-fixed": "#ffdbca",
+                      "on-tertiary-fixed-variant": "#783200",
+                      "surface-tint": "#2e6a41",
+                      "on-tertiary-fixed": "#341100",
+                      "surface-container-high": "#e1e8ff",
+                      "secondary-fixed-dim": "#62df7d",
+                      "on-primary-fixed-variant": "#12512c",
+                      "primary": "#003b1b",
+                      "on-tertiary-container": "#ffa06c",
+                      "on-primary": "#ffffff",
+                      "primary-fixed-dim": "#96d5a3",
+                      "on-primary-fixed": "#00210d",
+                      "surface-bright": "#f9f9ff",
+                      "secondary": "#006e2d",
+                      "on-surface-variant": "#404941",
+                      "tertiary-container": "#7a3300",
+                      "surface": "#f9f9ff",
+                      "outline": "#717970",
+                      "surface-variant": "#d9e2fc"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "16px",
+                      "base": "8px",
+                      "margin-mobile": "20px",
+                      "touch-target-min": "48px",
+                      "margin-desktop": "40px",
+                      "stack-sm": "12px",
+                      "stack-lg": "40px",
+                      "stack-md": "24px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Inter"],
+                      "headline-xl": ["Inter"],
+                      "headline-lg-mobile": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-md": ["Inter"],
+                      "label-lg": ["Inter"],
+                      "body-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-margin-mobile h-touch-target-min bg-surface border-b border-outline-variant docked full-width top-0 flat no shadows sticky z-50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="bluetooth" style="font-variation-settings: 'FILL' 1;">bluetooth</span>
+<span class="text-label-sm font-label-sm text-primary">BLE Active</span>
+</div>
+<h1 class="text-headline-md font-headline-md font-bold text-secondary">JejakAman</h1>
+<div class="flex items-center gap-2 text-primary cursor-pointer hover:bg-surface-container-low rounded-full px-2 py-1">
+<span class="text-label-lg font-label-lg">GPS • 85%</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-margin-mobile py-stack-md flex flex-col gap-stack-lg max-w-2xl mx-auto w-full pb-24">
+<!-- Context / Intro -->
+<section class="flex flex-col gap-stack-sm text-center items-center">
+<div class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center mb-2">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="group">group</span>
+</div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile md:text-headline-lg md:font-headline-lg text-primary">Group Mode Setup</h2>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-md">
+                Group Mode menggunakan Bluetooth Low Energy untuk mendeteksi kedekatan antarperangkat tanpa membutuhkan internet.
+            </p>
+</section>
+<!-- Options Container: Bento-ish Layout -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-sm md:gap-gutter">
+<!-- Create Group Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-4 relative overflow-hidden transition-all focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent">
+<div class="absolute top-0 right-0 w-24 h-24 bg-surface-container-high rounded-bl-full -mr-8 -mt-8 flex items-end justify-start p-4">
+<span class="material-symbols-outlined text-primary" data-icon="add_circle">add_circle</span>
+</div>
+<h3 class="text-headline-md font-headline-md text-on-surface mb-2">BUAT KELOMPOK</h3>
+<div class="flex flex-col gap-stack-sm">
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="nama_kelompok">Nama Kelompok</label>
+<input class="h-touch-target-min w-full bg-surface border border-outline-variant rounded-lg px-4 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder-outline-variant" id="nama_kelompok" placeholder="Contoh: Pendaki Ceria" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="tujuan">Tujuan</label>
+<input class="h-touch-target-min w-full bg-surface border border-outline-variant rounded-lg px-4 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder-outline-variant" id="tujuan" placeholder="Contoh: Puncak Semeru" type="text"/>
+</div>
+<div class="flex flex-col gap-1 mt-2">
+<label class="text-label-sm font-label-sm text-on-surface-variant">Kode Kelompok (Auto-generated)</label>
+<div class="h-touch-target-min w-full bg-surface-container flex items-center justify-center rounded-lg border border-dashed border-primary border-opacity-50">
+<span class="text-headline-md font-headline-md text-primary tracking-widest font-mono">X7K-9P2</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Join Group Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-4 relative overflow-hidden transition-all focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent">
+<div class="absolute top-0 right-0 w-24 h-24 bg-surface-container-highest rounded-bl-full -mr-8 -mt-8 flex items-end justify-start p-4">
+<span class="material-symbols-outlined text-secondary" data-icon="login">login</span>
+</div>
+<h3 class="text-headline-md font-headline-md text-on-surface mb-2">GABUNG KELOMPOK</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mb-2">
+                    Masukkan kode 6 digit yang diberikan oleh ketua kelompok Anda.
+                </p>
+<div class="flex flex-col gap-1 mt-auto">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="join_code">Kode Kelompok</label>
+<input class="h-touch-target-min w-full bg-surface border border-outline-variant rounded-lg px-4 text-body-lg font-body-lg text-center uppercase tracking-widest text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder-outline-variant font-mono" id="join_code" maxlength="7" placeholder="___-___" type="text"/>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Action Area -->
+<div class="fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant p-4 z-40 flex justify-center pb-8 md:pb-4">
+<button class="w-full max-w-md h-touch-target-min bg-primary text-on-primary rounded-full text-label-lg font-label-lg flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined" data-icon="hiking">hiking</span>
+            Mulai Group Hiking
+        </button>
+</div>
+<!-- Navigation Shell suppressed because this is a Transactional/Setup intent screen before main tracking begins -->
+</body></html>

@@ -1,0 +1,8 @@
+<?php
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller; use App\Models\HikingSession; use App\Models\SafetyEvent; use App\Support\ApiResponse; use Illuminate\Http\Request; use Illuminate\Support\Str;
+class HikingSessionController extends Controller {
+ public function index(Request $request) { return ApiResponse::success('Riwayat pendakian berhasil diambil.', HikingSession::where('user_id',$request->user()->id)->latest('started_at')->get()); }
+ public function show(Request $request,HikingSession $hikingSession) { abort_unless($hikingSession->user_id===$request->user()->id,403); return ApiResponse::success('Detail pendakian berhasil diambil.', $hikingSession->load('points')); }
+ public function sos(Request $request,HikingSession $hikingSession) { abort_unless($hikingSession->user_id===$request->user()->id,403); $data=$request->validate(['client_uuid'=>['nullable','uuid'],'latitude'=>['nullable','numeric'],'longitude'=>['nullable','numeric'],'battery'=>['nullable','integer','min:0','max:100'],'gps_status'=>['nullable','string','max:20'],'metadata'=>['nullable','array'],'occurred_at'=>['nullable','date']]); $event=SafetyEvent::updateOrCreate(['client_uuid'=>$data['client_uuid']??Str::uuid()],['hiking_session_id'=>$hikingSession->id,'user_id'=>$request->user()->id,'type'=>'sos_activated','status'=>'active','latitude'=>$data['latitude']??null,'longitude'=>$data['longitude']??null,'metadata'=>$data['metadata']??['battery'=>$data['battery']??null,'gps_status'=>$data['gps_status']??null],'occurred_at'=>$data['occurred_at']??now()]); return ApiResponse::success('SOS disimpan untuk sinkronisasi.', $event,201); }
+}

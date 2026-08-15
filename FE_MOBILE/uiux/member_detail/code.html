@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Member Detail - JejakAman</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#14532d",
+                        "outline-variant": "#c0c9be",
+                        "surface-container": "#e9edff",
+                        "surface-dim": "#d1daf4",
+                        "on-background": "#121b2e",
+                        "inverse-surface": "#273044",
+                        "tertiary-fixed-dim": "#ffb690",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#005320",
+                        "on-surface": "#121b2e",
+                        "tertiary": "#572200",
+                        "secondary-container": "#7cf994",
+                        "on-secondary-container": "#007230",
+                        "surface-container-highest": "#d9e2fc",
+                        "primary-fixed": "#b1f2be",
+                        "secondary-fixed": "#7ffc97",
+                        "background": "#f9f9ff",
+                        "surface-container-low": "#f1f3ff",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#87c695",
+                        "inverse-primary": "#96d5a3",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#002109",
+                        "tertiary-fixed": "#ffdbca",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "surface-tint": "#2e6a41",
+                        "on-tertiary-fixed": "#341100",
+                        "surface-container-high": "#e1e8ff",
+                        "secondary-fixed-dim": "#62df7d",
+                        "on-primary-fixed-variant": "#12512c",
+                        "primary": "#003b1b",
+                        "on-tertiary-container": "#ffa06c",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#96d5a3",
+                        "on-primary-fixed": "#00210d",
+                        "surface-bright": "#f9f9ff",
+                        "secondary": "#006e2d",
+                        "on-surface-variant": "#404941",
+                        "tertiary-container": "#7a3300",
+                        "surface": "#f9f9ff",
+                        "outline": "#717970",
+                        "surface-variant": "#d9e2fc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "base": "8px",
+                        "margin-mobile": "20px",
+                        "touch-target-min": "48px",
+                        "margin-desktop": "40px",
+                        "stack-sm": "12px",
+                        "stack-lg": "40px",
+                        "stack-md": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #f9f9ff; color: #121b2e; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased pb-32">
+<!-- TopAppBar -->
+<header class="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-margin-mobile h-touch-target-min fixed top-0 z-50">
+<button class="flex items-center text-on-surface-variant hover:bg-surface-container-low p-2 rounded-full transition-opacity">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md font-bold text-secondary">Budi</h1>
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-sm" data-icon="cloud_off" style="font-variation-settings: 'FILL' 1;">cloud_off</span>
+<span class="text-label-lg font-label-lg">GPS • 85%</span>
+</div>
+</header>
+<main class="pt-20 px-margin-mobile max-w-3xl mx-auto space-y-stack-md">
+<!-- Status Card -->
+<section class="bg-surface-container-highest rounded-xl p-4 border border-outline-variant relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-[#f97316]"></div>
+<div class="flex items-start justify-between">
+<div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile text-[#f97316] mb-1">Mulai Menjauh</h2>
+<p class="text-body-md font-body-md text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">schedule</span> Last Detected: 2 mins ago
+                    </p>
+</div>
+<div class="flex flex-col items-end gap-2">
+<div class="flex items-center gap-1 bg-surface rounded-full px-3 py-1 border border-outline-variant">
+<span class="material-symbols-outlined text-[#f97316] text-sm">battery_3_bar</span>
+<span class="text-label-sm font-label-sm">45%</span>
+</div>
+<div class="flex items-center gap-1 bg-surface rounded-full px-3 py-1 border border-outline-variant">
+<span class="material-symbols-outlined text-[#f97316] text-sm">bluetooth</span>
+<span class="text-label-sm font-label-sm">Weak</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/50">
+<p class="text-label-sm font-label-sm text-on-surface-variant opacity-80 italic">
+                    Note: BLE proximity is an estimated signal-based proximity indicator. Accuracy may vary based on terrain.
+                </p>
+</div>
+</section>
+<!-- Map View -->
+<section class="bg-surface-container-highest rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+<div class="h-64 w-full relative">
+<img class="w-full h-full object-cover" data-alt="A detailed, modern topographic map interface displaying a rugged mountain trail in Indonesia. The map features subtle elevation lines, sparse forestation markers, and a clear path. A highly visible orange pin indicates a hiker's last known location. The lighting implies a bright, daytime setting. The color palette emphasizes natural greens, soft earthy tones, and a stark orange highlight for critical information. The overall aesthetic is clean, functional, and geared towards outdoor navigation." data-location="Mount Gede" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0lCHizSAPuWZI4CKNLdglBMWzD_03XNVsWrbn_A1czlcL73W38ipxaQ_x_x0L_kviiOMxcQErevqlCZ9_SdsE63SGShQFZ24oop4vAyz6kjG3p9UEv_4Xi6CP-EWly2Fi3nlpTO-PgAFNNuFsS28ECIHRSkV4FQWNNOS0BxxuwPg-Fo59Isz3LXQLNN65txzpRULosNJ1_BbafoSFM0ZRzoRyix3gYfn3t78zOrH7cU6AXOngjiWE"/>
+<!-- Map Overlay Elements -->
+<div class="absolute top-4 right-4 flex flex-col gap-2">
+<button class="bg-surface p-2 rounded-full shadow-sm border border-outline-variant text-primary hover:bg-surface-container-low flex items-center justify-center w-touch-target-min h-touch-target-min">
+<span class="material-symbols-outlined" data-icon="my_location">my_location</span>
+</button>
+<button class="bg-surface p-2 rounded-full shadow-sm border border-outline-variant text-primary hover:bg-surface-container-low flex items-center justify-center w-touch-target-min h-touch-target-min">
+<span class="material-symbols-outlined" data-icon="zoom_in">zoom_in</span>
+</button>
+</div>
+<!-- Distance Indicator -->
+<div class="absolute bottom-4 left-4 bg-surface/90 backdrop-blur-sm px-4 py-2 rounded-lg border border-outline-variant shadow-sm flex items-center gap-3">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Est. Distance</span>
+<span class="text-headline-md font-headline-md text-primary">~45m</span>
+</div>
+</div>
+</div>
+<div class="p-4 bg-surface border-t border-outline-variant flex justify-between items-center">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary p-2 bg-primary-fixed rounded-full">directions_walk</span>
+<div>
+<p class="text-body-md font-body-md text-on-surface">Moving North</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Bearing: 345°</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Action Buttons -->
+<div class="flex gap-4 w-full">
+<button class="flex-1 bg-surface-container-highest border border-outline-variant text-on-surface py-3 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-surface-container-high transition-colors min-h-[52px]">
+<span class="material-symbols-outlined" data-icon="notifications_active">notifications_active</span>
+<span class="text-label-lg font-label-lg">Ping Device</span>
+</button>
+<button class="flex-1 bg-[#f97316] text-white py-3 px-4 rounded-lg flex items-center justify-center gap-2 hover:brightness-110 transition-colors shadow-sm min-h-[52px]">
+<span class="material-symbols-outlined" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="text-label-lg font-label-lg">Mark as Lost</span>
+</button>
+</div>
+</main>
+<!-- Suppressed Bottom Nav as this is a task-focused detail view with a back button -->
+</body></html>

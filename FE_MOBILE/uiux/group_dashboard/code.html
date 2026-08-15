@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Group Dashboard - JejakAman</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#14532d",
+                        "outline-variant": "#c0c9be",
+                        "surface-container": "#e9edff",
+                        "surface-dim": "#d1daf4",
+                        "on-background": "#121b2e",
+                        "inverse-surface": "#273044",
+                        "tertiary-fixed-dim": "#ffb690",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#005320",
+                        "on-surface": "#121b2e",
+                        "tertiary": "#572200",
+                        "secondary-container": "#7cf994",
+                        "on-secondary-container": "#007230",
+                        "surface-container-highest": "#d9e2fc",
+                        "primary-fixed": "#b1f2be",
+                        "secondary-fixed": "#7ffc97",
+                        "background": "#f9f9ff",
+                        "surface-container-low": "#f1f3ff",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#87c695",
+                        "inverse-primary": "#96d5a3",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#002109",
+                        "tertiary-fixed": "#ffdbca",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "surface-tint": "#2e6a41",
+                        "on-tertiary-fixed": "#341100",
+                        "surface-container-high": "#e1e8ff",
+                        "secondary-fixed-dim": "#62df7d",
+                        "on-primary-fixed-variant": "#12512c",
+                        "primary": "#003b1b",
+                        "on-tertiary-container": "#ffa06c",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#96d5a3",
+                        "on-primary-fixed": "#00210d",
+                        "surface-bright": "#f9f9ff",
+                        "secondary": "#006e2d",
+                        "on-surface-variant": "#404941",
+                        "tertiary-container": "#7a3300",
+                        "surface": "#f9f9ff",
+                        "outline": "#717970",
+                        "surface-variant": "#d9e2fc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "base": "8px",
+                        "margin-mobile": "20px",
+                        "touch-target-min": "48px",
+                        "margin-desktop": "40px",
+                        "stack-sm": "12px",
+                        "stack-lg": "40px",
+                        "stack-md": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>.map-bg {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuABvSX2zLt2Uh9QBmQiW_mc1yCD8RtbKP3bo9SYT42UAxmnwl0PwO2TjWHdCFDz6MnJv_-bzx1ye1FMWU9iiOhuQO0-4P03bsTRwyLBY8sz2CN_8SSNiX5LczSZvsdtkaQLf2zG8AvDdAO9TMmrjS9aqjPF0t5c1XxJ2eJsLhDGhr7_7g5VRY8XW6PFDPhYxijv1v9bT8FsOGEfh7lXNuIClXNRctUak2CUxjBQvqCxK4kxYEBL5EjI);
+    background-size: cover;
+    background-position: center
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col relative font-body-md overflow-hidden">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-margin-mobile h-touch-target-min bg-surface text-primary border-b border-outline-variant fixed top-0 z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">cloud_off</span>
+<span class="text-headline-md font-headline-md font-bold text-secondary">JejakAman</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-lg font-label-lg font-bold">Tim Alpha</span>
+<span class="text-label-sm font-label-sm px-2 py-1 bg-secondary-container text-on-secondary-container rounded-full">4 Anggota</span>
+</div>
+<div>
+<span class="text-label-lg font-label-lg">GPS • 85%</span>
+</div>
+</header>
+<!-- Map Canvas Area -->
+<main class="flex-grow relative mt-[48px] mb-[80px]">
+<div class="absolute inset-0 map-bg z-0" data-alt="A detailed topographical map of a rugged mountainous region, viewed from directly above. The map style is modern and clean, utilizing a subtle palette of muted greens, soft grays, and pale blues to denote elevation and terrain features. The lighting is even and flat, typical of high-quality cartographic design. The mood is functional and precise, providing a clear and reliable navigation interface for outdoor tracking." data-location="Mount Gede, Indonesia" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAx8F8J9yx7CpOvlIMCFYGX9Ffve2w8O_dDMZnyQrLhj_DReP5nE29DQ_wHGPFK0N5cJZdXZyqpvEkz6JpvCyR9-kAJyQqaa35Rw1Q-Pvs3bHSO_x_i1YLluSUUBJzRRrBtDqJb7alIqop5xRQCXQ78MldxXqPi5js7xmPmFp3UCPF9mZJLO9dKv4et0Ev92vzOb1Gbhjz04yBBCdHB0iPgBn5HvWt9qJgoAVcbcHXyOTUkIRDV8vSd')">
+<!-- Map overlay elements would go here -->
+<div class="absolute inset-0 bg-white/30 backdrop-blur-[2px]"></div>
+</div>
+<!-- Dashboard Content Overlay -->
+<div class="relative z-10 p-margin-mobile flex flex-col gap-stack-md h-full overflow-y-auto">
+<!-- Group Status Header -->
+<div class="bg-surface/90 backdrop-blur-md border border-outline-variant rounded-xl p-4 shadow-sm flex items-center justify-between">
+<div>
+<h2 class="text-headline-md font-headline-md text-on-surface">Status Kelompok</h2>
+<p class="text-body-md font-body-md text-on-surface-variant">4/4 Terhubung</p>
+</div>
+<div class="flex items-center gap-2 bg-secondary-container px-4 py-2 rounded-full">
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-label-lg font-label-lg text-on-secondary-container">AMAN</span>
+</div>
+</div>
+<!-- Member List Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-sm">
+<!-- Member 1: Safe -->
+<div class="bg-surface/95 border border-outline-variant rounded-xl p-4 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+<div class="flex-grow">
+<h3 class="text-label-lg font-label-lg text-on-surface">Tur</h3>
+<p class="text-label-sm font-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">wifi</span> Terhubung
+                        </p>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-secondary bg-secondary-container/50 px-2 py-1 rounded-full">Aman</span>
+</div>
+</div>
+<!-- Member 2: Safe -->
+<div class="bg-surface/95 border border-outline-variant rounded-xl p-4 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+<div class="flex-grow">
+<h3 class="text-label-lg font-label-lg text-on-surface">Andi</h3>
+<p class="text-label-sm font-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">wifi</span> Terhubung
+                        </p>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-secondary bg-secondary-container/50 px-2 py-1 rounded-full">Aman</span>
+</div>
+</div>
+<!-- Member 3: Warning -->
+<div class="bg-surface/95 border border-tertiary-fixed-dim rounded-xl p-4 flex items-center gap-4 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-tertiary-fixed-dim"></div>
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed-dim/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary-container" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div class="flex-grow">
+<h3 class="text-label-lg font-label-lg text-on-surface">Budi</h3>
+<p class="text-label-sm font-label-sm text-tertiary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_down</span> Mulai Menjauh
+                        </p>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-tertiary-container bg-tertiary-fixed-dim/20 px-2 py-1 rounded-full">Waspada</span>
+</div>
+</div>
+<!-- Member 4: Danger/Disconnected -->
+<div class="bg-surface/95 border border-error rounded-xl p-4 flex items-center gap-4 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-error"></div>
+<div class="w-12 h-12 rounded-full bg-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-error-container" style="font-variation-settings: 'FILL' 1;">signal_disconnected</span>
+</div>
+<div class="flex-grow">
+<h3 class="text-label-lg font-label-lg text-on-surface">Rina</h3>
+<p class="text-label-sm font-label-sm text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">satellite_alt</span> Tidak Terdeteksi
+                        </p>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-error bg-error-container/50 px-2 py-1 rounded-full animate-pulse">Terpisah</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Action Bar (Transactional/Emergency) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex gap-4 px-margin-mobile py-4 bg-surface-container-highest border-t-2 border-primary rounded-t-xl shadow-lg">
+<button class="flex flex-col items-center justify-center bg-secondary text-on-secondary rounded-lg w-full py-3 hover:brightness-110 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-label-lg font-label-lg mt-1">Saya Aman</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-error text-on-error rounded-lg w-full py-3 hover:brightness-110 active:scale-95 transition-all duration-200 shadow-[0_0_15px_rgba(186,26,26,0.3)]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">emergency_share</span>
+<span class="text-label-lg font-label-lg mt-1">SOS</span>
+</button>
+</nav>
+</body></html>

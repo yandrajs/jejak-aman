@@ -1,0 +1,22 @@
+abstract final class RouteNames {
+  static const splash = '/';
+  static const onboarding = '/onboarding';
+  static const login = '/login';
+  static const register = '/register';
+  static const home = '/home';
+  static const modeSelection = '/mode-selection';
+  static const soloSetup = '/solo/setup';
+  static const soloDashboard = '/solo/dashboard';
+  static const safetyCheck = '/safety-check';
+  static const groupMode = '/group/mode';
+  static const groupDashboard = '/group/dashboard';
+  static const memberDetail = '/group/member';
+  static const groupAlert = '/group/alerts';
+  static const sos = '/sos';
+  static const history = '/history';
+  static const historyDetail = '/history/detail';
+  static const settings = '/settings';
+  static const emergencyContacts = '/settings/emergency-contacts';
+  static const bleDiagnostic = '/settings/ble-diagnostic';
+  static const offlineMap = '/map';
+}

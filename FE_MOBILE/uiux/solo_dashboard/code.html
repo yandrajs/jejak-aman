@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Solo Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#007230",
+                        "tertiary-fixed-dim": "#ffb690",
+                        "secondary-container": "#7cf994",
+                        "surface-container-low": "#f1f3ff",
+                        "primary-fixed": "#b1f2be",
+                        "background": "#f9f9ff",
+                        "on-primary-fixed": "#00210d",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#005320",
+                        "on-secondary-fixed": "#002109",
+                        "surface-tint": "#2e6a41",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#14532d",
+                        "on-tertiary-fixed-variant": "#783200",
+                        "on-tertiary-fixed": "#341100",
+                        "tertiary": "#572200",
+                        "secondary-fixed-dim": "#62df7d",
+                        "surface-container-high": "#e1e8ff",
+                        "primary-fixed-dim": "#96d5a3",
+                        "error-container": "#ffdad6",
+                        "surface": "#f9f9ff",
+                        "surface-container": "#e9edff",
+                        "on-error-container": "#93000a",
+                        "on-surface-variant": "#404941",
+                        "tertiary-fixed": "#ffdbca",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#edf0ff",
+                        "surface-variant": "#d9e2fc",
+                        "surface-container-highest": "#d9e2fc",
+                        "on-primary-fixed-variant": "#12512c",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#006e2d",
+                        "tertiary-container": "#7a3300",
+                        "on-background": "#121b2e",
+                        "outline": "#717970",
+                        "secondary-fixed": "#7ffc97",
+                        "surface-dim": "#d1daf4",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-primary": "#96d5a3",
+                        "outline-variant": "#c0c9be",
+                        "on-primary-container": "#87c695",
+                        "primary": "#003b1b",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#273044",
+                        "on-surface": "#121b2e",
+                        "on-tertiary-container": "#ffa06c",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "24px",
+                        "stack-lg": "40px",
+                        "stack-sm": "12px",
+                        "margin-mobile": "20px",
+                        "gutter": "16px",
+                        "margin-desktop": "40px",
+                        "touch-target-min": "48px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .map-overlay-gradient {
+            background: linear-gradient(180deg, rgba(249, 249, 255, 0) 50%, rgba(249, 249, 255, 1) 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased h-screen flex flex-col overflow-hidden select-none">
+<!-- TopAppBar -->
+<header class="bg-surface text-primary flex justify-between items-center w-full px-margin-mobile h-touch-target-min border-b border-outline-variant shrink-0 z-10 relative">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline">cloud_off</span>
+<span class="text-label-lg font-label-lg text-outline">Offline</span>
+</div>
+<div class="text-headline-md font-headline-md font-bold text-secondary">
+            JejakAman
+        </div>
+<div class="flex items-center gap-2">
+<span class="text-label-lg font-label-lg text-on-surface-variant">GPS • 85%</span>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 relative flex flex-col">
+<!-- Map Area -->
+<div class="relative w-full flex-1">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A detailed high-contrast topographical map showing a rugged mountain trail in Indonesia. The map uses clear, utilitarian styling with distinct contour lines, a prominent red route path indicating an active hike, and subtle shading to imply elevation. The color palette is composed of muted earth tones, soft greens, and stark whites for maximum legibility in a professional outdoor safety app context." data-location="Mount Gede, Indonesia" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfy3jc1TlFQ-8pf3jYQEllwPJNMXUgNFtDgmK9LWApYYIxp0xwDhWhyB_4Ofz7oXM-zr5sN9brrcBJD69PPtT6AtJ1mBdVibZ6M8ae5Ms1TzFIuQHF9MbaW3uGQUqe2b4BgARcLy9v94Teb5COTYbSjlHtsvHEY2Y6Ivg8UnQ0LQz1Z4XheYCuF5u9bsFD_Z9C84IfookWSTFBDGz3bpZ-9a1ARCLy2rFobP66TVwwYBtUG_TliJNg"/>
+<!-- Map Overlay Gradient -->
+<div class="absolute inset-0 map-overlay-gradient pointer-events-none"></div>
+<!-- Floating Safety Status -->
+<div class="absolute top-stack-sm left-1/2 transform -translate-x-1/2 z-20">
+<div class="bg-secondary-container text-on-secondary-container px-6 py-2 rounded-full border border-secondary flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-headline-md font-headline-md font-bold tracking-wide">AMAN</span>
+</div>
+</div>
+<!-- Floating Recenter Button (Optional utility) -->
+<button class="absolute bottom-stack-md right-margin-mobile w-touch-target-min h-touch-target-min bg-surface rounded-full shadow flex items-center justify-center border border-outline-variant text-on-surface hover:bg-surface-container-low active:opacity-80 transition-opacity z-20">
+<span class="material-symbols-outlined">my_location</span>
+</button>
+</div>
+<!-- Data Grid -->
+<div class="bg-surface px-margin-mobile pb-stack-lg pt-stack-sm z-20 shrink-0">
+<div class="grid grid-cols-2 gap-gutter">
+<!-- Durasi -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Durasi</span>
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface">01:24:00</span>
+</div>
+<!-- Jarak -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Jarak</span>
+<div class="flex items-baseline gap-1">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface">3.2</span>
+<span class="text-body-md font-body-md text-on-surface-variant">km</span>
+</div>
+</div>
+<!-- Ketinggian -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Ketinggian</span>
+<div class="flex items-baseline gap-1">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface">1200</span>
+<span class="text-body-md font-body-md text-on-surface-variant">m</span>
+</div>
+</div>
+<!-- Kecepatan -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant mb-1 uppercase tracking-wider">Kecepatan</span>
+<div class="flex items-baseline gap-1">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface">2.5</span>
+<span class="text-body-md font-body-md text-on-surface-variant">km/h</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Action Bar (Transactional/Active Session, replacing global nav) -->
+<nav class="bg-surface-container-highest border-t-2 border-primary fixed bottom-0 left-0 w-full z-50 flex gap-4 px-margin-mobile py-4 rounded-t-xl shadow-lg shrink-0">
+<!-- Saya Aman (Active/Primary Status Update) -->
+<button class="flex flex-col items-center justify-center bg-secondary text-on-secondary rounded-lg w-full py-3 hover:brightness-110 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined mb-1 text-[28px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-label-lg font-label-lg">Saya Aman</span>
+</button>
+<!-- SOS (Critical Action) -->
+<button class="flex flex-col items-center justify-center bg-error text-on-error rounded-lg w-full py-3 hover:brightness-110 active:scale-95 transition-all duration-200 shadow-[0_0_15px_rgba(186,26,26,0.3)]">
+<span class="material-symbols-outlined mb-1 text-[28px]" style="font-variation-settings: 'FILL' 1;">emergency_share</span>
+<span class="text-label-lg font-label-lg">SOS</span>
+</button>
+</nav>
+<!-- Add spacer to prevent bottom bar from overlapping content -->
+<div class="h-[104px] shrink-0 bg-surface"></div>
+</body></html>

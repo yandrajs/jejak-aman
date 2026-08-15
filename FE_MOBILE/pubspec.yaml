@@ -1,0 +1,58 @@
+name: jejakaman
+description: "JejakAman - Teman Aman di Setiap Jejak. Offline hiking safety companion."
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  flutter_blue_plus: ^2.3.11
+  permission_handler: 12.0.3
+  flutter_launcher_icons: ^0.13.1 # atau versi terbaru
+
+  # UI & Theme
+  google_fonts: ^6.2.1
+
+  # State Management
+  provider: ^6.1.2
+
+  # Navigation
+  go_router: ^14.6.2
+
+  # Network
+  dio: ^5.7.0
+
+  # Storage
+  shared_preferences: ^2.3.3
+  flutter_secure_storage: ^9.2.2
+  uuid: ^4.5.1
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  geolocator: ^13.0.2
+  connectivity_plus: ^6.1.1
+
+  # Maps (offline-ready)
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+flutter_launcher_icons:
+  image_path: assets/images/icon.png
+  android: true
+  ios: true

@@ -1,0 +1,332 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/theme/colors.dart';
+import '../../../app/theme/radius.dart';
+import '../../../app/theme/spacing.dart';
+import '../../../services/safety/safety_monitor_service.dart';
+import '../../../shared/components/dialogs/sos_confirmation_modal.dart';
+import '../../../shared/components/headers/jejakaman_status_bar.dart';
+
+class SosScreen extends StatefulWidget {
+  const SosScreen({super.key});
+
+  @override
+  State<SosScreen> createState() => _SosScreenState();
+}
+
+class _SosScreenState extends State<SosScreen> {
+  Timer? _holdTimer;
+  int _count = 0;
+
+  void _startHold() {
+    setState(() => _count = 3);
+    _holdTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_count <= 1) {
+        timer.cancel();
+        _confirmAndTrigger();
+        setState(() => _count = 0);
+      } else {
+        setState(() => _count--);
+      }
+    });
+  }
+
+  Future<void> _confirmAndTrigger() async {
+    if (!mounted) return;
+    final confirmed = await SosConfirmationModal.show(context);
+    if (confirmed == true && mounted) {
+      await context.read<SafetyMonitorService>().triggerSos();
+    }
+  }
+
+  void _cancelHold() {
+    _holdTimer?.cancel();
+    if (_count != 0) setState(() => _count = 0);
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final safety = context.watch<SafetyMonitorService>();
+    final active = safety.sosActive;
+    final point = safety.gps.current;
+    final now = DateTime.now();
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: const JejakAmanStatusBar(showBack: true, centerTitle: 'SOS'),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.marginMobile),
+        children: [
+          const SizedBox(height: 8),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: AppColors.errorContainer,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.warning,
+                size: 40,
+                color: AppColors.onErrorContainer,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Darurat',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: AppColors.error,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.wifi_off, color: AppColors.error),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Perangkat tidak memiliki koneksi internet. Informasi darurat tersimpan di perangkat dan dapat digunakan saat koneksi tersedia.',
+                    style: TextStyle(
+                      color: AppColors.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+          Center(
+            child: GestureDetector(
+              onLongPressStart: (_) => _startHold(),
+              onLongPressEnd: (_) => _cancelHold(),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 240,
+                    height: 240,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.error.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.error.withValues(alpha: 0.18),
+                    ),
+                  ),
+                  Container(
+                    width: 168,
+                    height: 168,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.error,
+                      border: Border.all(
+                        color: AppColors.errorContainer,
+                        width: 4,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.error.withValues(alpha: 0.35),
+                          blurRadius: 24,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.sos, color: Colors.white, size: 56),
+                        Text(
+                          _count > 0
+                              ? '$_count'
+                              : active
+                              ? 'ACTIVE'
+                              : 'SOS',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.error,
+                borderRadius: AppRadius.pill,
+              ),
+              child: Text(
+                active ? 'SOS LOCAL ACTIVE' : 'TEKAN 3 DETIK',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+          ),
+          if (active) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Lokasi tersimpan di perangkat. Data SOS siap digunakan saat koneksi tersedia.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.onSurfaceVariant),
+            ),
+          ],
+          const SizedBox(height: 28),
+          const Text(
+            'Data Tersimpan',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+          ),
+          const Divider(),
+          _DataCard(
+            icon: Icons.location_on,
+            label: 'LOKASI GPS TERAKHIR',
+            value: point == null
+                ? 'Koordinat belum tersedia'
+                : '${point.latitude.toStringAsFixed(4)}° S, ${point.longitude.toStringAsFixed(4)}° E',
+            footer: point == null
+                ? 'GPS belum mendapatkan fix'
+                : 'Akurasi: ±${point.accuracy.toStringAsFixed(0)} meter',
+          ),
+          _DataCard(
+            icon: Icons.schedule,
+            label: 'WAKTU TERCATAT',
+            value: TimeOfDay.fromDateTime(now).format(context),
+            footer: '${now.day}/${now.month}/${now.year}',
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: _DataCard(
+                  icon: Icons.battery_full,
+                  label: 'SISA BATERAI',
+                  value: '${safety.battery}%',
+                  footerWidget: LinearProgressIndicator(
+                    value: safety.battery / 100,
+                    color: AppColors.secondary,
+                    backgroundColor: AppColors.outlineVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _DataCard(
+                  icon: Icons.directions_walk,
+                  label: 'MODE AKTIVITAS',
+                  value: safety.mode.name.toUpperCase(),
+                  footer: 'Kontak darurat mengikuti data perangkat.',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Kontak darurat tersimpan di perangkat.',
+            style: const TextStyle(
+              color: AppColors.onSurfaceVariant,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DataCard extends StatelessWidget {
+  const _DataCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.footer,
+    this.footerWidget,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? footer;
+  final Widget? footerWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: AppColors.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  color: AppColors.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          const Divider(height: 1),
+          const SizedBox(height: 8),
+          footerWidget ??
+              Text(
+                footer ?? '',
+                style: const TextStyle(fontSize: 12, color: AppColors.outline),
+              ),
+        ],
+      ),
+    );
+  }
+}

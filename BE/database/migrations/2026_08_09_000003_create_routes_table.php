@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('routes', function(Blueprint $t){ $t->id(); $t->foreignId('mountain_id')->constrained()->cascadeOnDelete(); $t->string('name'); $t->text('description')->nullable(); $t->decimal('distance_km',8,2)->nullable(); $t->unsignedSmallInteger('estimated_hours')->nullable(); $t->boolean('is_active')->default(true)->index(); $t->timestamps(); $t->index(['mountain_id','is_active']); }); } public function down(): void { Schema::dropIfExists('routes'); } };

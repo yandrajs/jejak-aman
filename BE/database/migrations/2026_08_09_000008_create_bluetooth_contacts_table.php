@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('bluetooth_contacts', function(Blueprint $t){ $t->id(); $t->foreignId('expedition_id')->constrained()->cascadeOnDelete(); $t->foreignId('user_id')->constrained()->cascadeOnDelete(); $t->string('device_id',120); $t->timestamp('detected_at')->index(); $t->smallInteger('rssi')->nullable(); $t->timestamps(); $t->index(['expedition_id','device_id','detected_at']); }); } public function down(): void { Schema::dropIfExists('bluetooth_contacts'); } };

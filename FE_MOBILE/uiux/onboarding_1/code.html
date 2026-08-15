@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>JejakAman - Onboarding</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-container": "#007230",
+                      "tertiary-fixed-dim": "#ffb690",
+                      "secondary-container": "#7cf994",
+                      "surface-container-low": "#f1f3ff",
+                      "primary-fixed": "#b1f2be",
+                      "background": "#f9f9ff",
+                      "on-primary-fixed": "#00210d",
+                      "on-primary": "#ffffff",
+                      "on-secondary-fixed-variant": "#005320",
+                      "on-secondary-fixed": "#002109",
+                      "surface-tint": "#2e6a41",
+                      "surface-container-lowest": "#ffffff",
+                      "primary-container": "#14532d",
+                      "on-tertiary-fixed-variant": "#783200",
+                      "on-tertiary-fixed": "#341100",
+                      "tertiary": "#572200",
+                      "secondary-fixed-dim": "#62df7d",
+                      "surface-container-high": "#e1e8ff",
+                      "primary-fixed-dim": "#96d5a3",
+                      "error-container": "#ffdad6",
+                      "surface": "#f9f9ff",
+                      "surface-container": "#e9edff",
+                      "on-error-container": "#93000a",
+                      "on-surface-variant": "#404941",
+                      "tertiary-fixed": "#ffdbca",
+                      "error": "#ba1a1a",
+                      "inverse-on-surface": "#edf0ff",
+                      "surface-variant": "#d9e2fc",
+                      "surface-container-highest": "#d9e2fc",
+                      "on-primary-fixed-variant": "#12512c",
+                      "on-secondary": "#ffffff",
+                      "secondary": "#006e2d",
+                      "tertiary-container": "#7a3300",
+                      "on-background": "#121b2e",
+                      "outline": "#717970",
+                      "secondary-fixed": "#7ffc97",
+                      "surface-dim": "#d1daf4",
+                      "surface-bright": "#f9f9ff",
+                      "inverse-primary": "#96d5a3",
+                      "outline-variant": "#c0c9be",
+                      "on-primary-container": "#87c695",
+                      "primary": "#003b1b",
+                      "on-error": "#ffffff",
+                      "inverse-surface": "#273044",
+                      "on-surface": "#121b2e",
+                      "on-tertiary-container": "#ffa06c",
+                      "on-tertiary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-md": "24px",
+                      "stack-lg": "40px",
+                      "stack-sm": "12px",
+                      "margin-mobile": "20px",
+                      "gutter": "16px",
+                      "margin-desktop": "40px",
+                      "touch-target-min": "48px",
+                      "base": "8px"
+              },
+              "fontFamily": {
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "headline-xl": [
+                              "Inter"
+                      ],
+                      "label-lg": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-lg-mobile": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-xl": [
+                              "40px",
+                              {
+                                      "lineHeight": "48px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-lg": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        .slide-container {
+            transition: transform 0.3s ease-in-out;
+        }
+        .slide {
+            flex: 0 0 100%;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface h-screen w-full overflow-hidden flex flex-col font-sans">
+<!-- Main Content Canvas (Onboarding Slider) -->
+<main class="flex-1 relative flex flex-col w-full max-w-md mx-auto">
+<!-- Image/Illustration Area (Placeholder for dynamic slides) -->
+<div class="flex-1 w-full flex items-center justify-center p-margin-mobile">
+<div class="w-full aspect-square rounded-2xl overflow-hidden relative shadow-sm border border-outline-variant bg-surface-container-low flex items-center justify-center">
+<!-- Slide 1 Image -->
+<img alt="Pendakian Lebih Aman" class="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-300" data-alt="A detailed illustration of a hiker reaching a mountain peak, rendered in a clean, modern flat design style using a palette of deep forest greens, soft white, and subtle earthy tones. The hiker is silhouetted against a bright, airy sky, conveying a sense of safety, achievement, and outdoor adventure in a professional, utilitarian aesthetic suitable for a reliable safety application." id="img-slide-1" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDF6msv8po5B7kPS6DFJEIlgVk0p8OFAnumFmdfHqFeVb2EO9XDVB2McHB60n9Dqes3aKLaUV1Q1ze7CQ70X1n8eHJretYUXzk_hLquMynvpDKAsqPrFToUqDq0xegl7Qx412-TUxqbDnaxHyERQZvJqTv7dAD9n8edr_VDAaM_qju3yy0_I6hFEJKP9jDAXM3wwI3iO8fMA9ODMcSxr-Fj1Y_hOWHdpJSal8OWi7rONgtglQTULlBU"/>
+<!-- Slide 2 Image (Hidden initially) -->
+<img alt="Solo atau Bersama" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" data-alt="A clean, modern illustration showing two hikers walking together connected by a glowing dashed line, symbolizing Bluetooth Low Energy connection in the outdoors. The style utilizes deep forest greens, crisp whites, and muted earth colors, creating a professional, trustworthy, and rugged aesthetic. The scene is bright and legible, designed for high-glare outdoor environments." id="img-slide-2" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeiy1YGzkqP3NJ6V_45zz8y5bEC1Luc4NwvVD2kbuBfOBYga7O745IKIsCgBzmnLyZValgCGdnb5Er8l8WgajKei2oqXLJvCULicTcuz-Sp6utIkjJWjJIDGNb1LDmvfbiw4KEMcLdKQa09Efx1cgferNKefpKbT2IAZ-Jvl_0-t83UkfHJ6QeiBQpl1xxncy6Hq1CIHakArn3iTuKis-qG9Y8lSMLyYwhD8GkWII2ptM37J1j-knp"/>
+<!-- Slide 3 Image (Hidden initially) -->
+<img alt="Offline Safety" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" data-alt="A professional, modern graphic depicting a simplified map with a prominent GPS pin and a subtle danger alert icon, overlaid on a rugged mountain terrain background. The color palette relies heavily on deep forest green and pristine white, with a striking touch of emergency red for the alert icon. The overall mood is serious, reliable, and functional, emphasizing offline safety capabilities." id="img-slide-3" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQD-sxjoizR-h8W_A6QDVbMgsOUGhHymysBJ115MCW_CQgW96wJqevswULBCFnl9ubUsjU9k2gfyCw3BQj45J6xgztOyqqrHdxIvmHaSVCzgF-LVP5WNHfGix6OkwWs4QfJ0aU2qWWdjOFekvhLF120S3m8jp6Vz5oh11bU1uhagByb2NVocq5PzDaZrrmOLQQtUapAcQ85YmhqguxEBojF_Rs01rTTRH82bR1FqtaHkeJOgAAQMn8"/>
+</div>
+</div>
+<!-- Text and Controls Area -->
+<div class="bg-surface rounded-t-3xl border-t border-outline-variant px-margin-mobile pt-stack-md pb-stack-lg flex flex-col items-center shadow-[0_-4px_20px_rgba(0,0,0,0.05)] relative z-10">
+<!-- Text Content Slider -->
+<div class="w-full overflow-hidden mb-stack-md">
+<div class="flex slide-container" id="text-slider">
+<!-- Slide 1 Text -->
+<div class="slide flex flex-col items-center text-center px-4">
+<div class="flex items-center justify-center w-16 h-16 rounded-full bg-primary-container text-on-primary-container mb-stack-sm">
+<span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">terrain</span>
+</div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface mb-base">Pendakian Lebih Aman</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant">Membantu memantau keselamatan pendakianmu tanpa koneksi internet.</p>
+</div>
+<!-- Slide 2 Text -->
+<div class="slide flex flex-col items-center text-center px-4">
+<div class="flex items-center justify-center w-16 h-16 rounded-full bg-primary-container text-on-primary-container mb-stack-sm">
+<span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">group</span>
+</div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface mb-base">Solo atau Bersama</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant">Gunakan Mode Solo untuk sendiri atau Mode Kelompok dengan teknologi BLE.</p>
+</div>
+<!-- Slide 3 Text -->
+<div class="slide flex flex-col items-center text-center px-4">
+<div class="flex items-center justify-center w-16 h-16 rounded-full bg-error-container text-on-error-container mb-stack-sm">
+<span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">cloud_off</span>
+</div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface mb-base">Offline Safety</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant">GPS, monitoring jarak, dan alert darurat tetap aktif meski luring.</p>
+</div>
+</div>
+</div>
+<!-- Indicators -->
+<div class="flex space-x-2 mb-stack-lg">
+<button aria-label="Slide 1" class="w-3 h-3 rounded-full bg-primary transition-colors duration-200" id="dot-0"></button>
+<button aria-label="Slide 2" class="w-3 h-3 rounded-full bg-surface-variant transition-colors duration-200" id="dot-1"></button>
+<button aria-label="Slide 3" class="w-3 h-3 rounded-full bg-surface-variant transition-colors duration-200" id="dot-2"></button>
+</div>
+<!-- Buttons -->
+<div class="w-full flex items-center justify-between gap-4">
+<button class="flex-1 h-touch-target-min min-h-[52px] rounded-full border border-outline text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors flex items-center justify-center" id="btn-skip">
+                    Skip
+                </button>
+<button class="flex-[2] h-touch-target-min min-h-[52px] rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:bg-on-secondary-fixed-variant transition-colors flex items-center justify-center shadow-sm" id="btn-next">
+                    Selanjutnya
+                </button>
+</div>
+</div>
+</main>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentSlide = 0;
+            const totalSlides = 3;
+            const slider = document.getElementById('text-slider');
+            const dots = [
+                document.getElementById('dot-0'),
+                document.getElementById('dot-1'),
+                document.getElementById('dot-2')
+            ];
+            const images = [
+                document.getElementById('img-slide-1'),
+                document.getElementById('img-slide-2'),
+                document.getElementById('img-slide-3')
+            ];
+            const btnNext = document.getElementById('btn-next');
+            const btnSkip = document.getElementById('btn-skip');
+
+            function updateSlide(index) {
+                // Update text slider position
+                slider.style.transform = `translateX(-${index * 100}%)`;
+                
+                // Update dots
+                dots.forEach((dot, i) => {
+                    if (i === index) {
+                        dot.classList.replace('bg-surface-variant', 'bg-primary');
+                    } else {
+                        dot.classList.replace('bg-primary', 'bg-surface-variant');
+                    }
+                });
+
+                // Update images
+                images.forEach((img, i) => {
+                    img.style.opacity = i === index ? '1' : '0';
+                });
+
+                // Update Next Button Text
+                if (index === totalSlides - 1) {
+                    btnNext.textContent = 'Get Started';
+                    btnNext.classList.replace('bg-primary', 'bg-secondary');
+                    btnNext.classList.replace('hover:bg-on-secondary-fixed-variant', 'hover:brightness-110');
+                } else {
+                    btnNext.textContent = 'Selanjutnya';
+                    btnNext.classList.replace('bg-secondary', 'bg-primary');
+                    btnNext.classList.replace('hover:brightness-110', 'hover:bg-on-secondary-fixed-variant');
+                }
+            }
+
+            btnNext.addEventListener('click', () => {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateSlide(currentSlide);
+                } else {
+                    // Logic to finish onboarding and go to main app
+                    console.log('Onboarding Complete - Navigate to Dashboard');
+                }
+            });
+
+            btnSkip.addEventListener('click', () => {
+                currentSlide = totalSlides - 1;
+                updateSlide(currentSlide);
+            });
+
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    currentSlide = index;
+                    updateSlide(currentSlide);
+                });
+            });
+        });
+    </script>
+</body></html>
