@@ -4,11 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 
 class SOSButton extends StatefulWidget {
-  const SOSButton({
-    super.key,
-    required this.onTriggered,
-    this.size = 120,
-  });
+  const SOSButton({super.key, required this.onTriggered, this.size = 120});
 
   final VoidCallback onTriggered;
   final double size;
@@ -17,7 +13,8 @@ class SOSButton extends StatefulWidget {
   State<SOSButton> createState() => _SOSButtonState();
 }
 
-class _SOSButtonState extends State<SOSButton> with SingleTickerProviderStateMixin {
+class _SOSButtonState extends State<SOSButton>
+    with SingleTickerProviderStateMixin {
   bool _isPressed = false;
   double _progress = 0;
 
@@ -36,7 +33,9 @@ class _SOSButtonState extends State<SOSButton> with SingleTickerProviderStateMix
           color: AppColors.tertiary,
           boxShadow: [
             BoxShadow(
-              color: AppColors.tertiary.withValues(alpha: _isPressed ? 0.6 : 0.3),
+              color: AppColors.tertiary.withValues(
+                alpha: _isPressed ? 0.6 : 0.3,
+              ),
               blurRadius: _isPressed ? 24 : 12,
               spreadRadius: _isPressed ? 4 : 0,
             ),
@@ -59,7 +58,11 @@ class _SOSButtonState extends State<SOSButton> with SingleTickerProviderStateMix
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.emergency, color: Colors.white, size: widget.size * 0.28),
+                Icon(
+                  Icons.emergency,
+                  color: Colors.white,
+                  size: widget.size * 0.28,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'SOS',

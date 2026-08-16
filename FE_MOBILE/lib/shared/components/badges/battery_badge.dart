@@ -34,7 +34,11 @@ class BatteryBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '$level%',
-            style: TextStyle(color: _color, fontWeight: FontWeight.w600, fontSize: 12),
+            style: TextStyle(
+              color: _color,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
           ),
         ],
       ),

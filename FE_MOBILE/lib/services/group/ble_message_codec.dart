@@ -39,9 +39,15 @@ abstract final class BleMessageCodec {
     return '$safeCheckPrefix$deviceId|${timestamp.toUtc().toIso8601String()}';
   }
 
-  /// SOS signal broadcast from [deviceId] at [timestamp].
-  static String sos({required String deviceId, required DateTime timestamp}) {
-    return '$sosPrefix$deviceId|${timestamp.toUtc().toIso8601String()}';
+  /// SOS signal broadcast from [deviceId] for [userId] at [timestamp].
+  /// userId dimuat agar penerima dapat mengidentifikasi pengirim via userId
+  /// (bukan hanya deviceId) — mencegah SOS ditolak saat deviceId belum sinkron.
+  static String sos({
+    required String deviceId,
+    required int userId,
+    required DateTime timestamp,
+  }) {
+    return '$sosPrefix$deviceId|$userId|${timestamp.toUtc().toIso8601String()}';
   }
 
   static BlePeerMessage? parse(String raw) {
@@ -95,10 +101,14 @@ abstract final class BleMessageCodec {
     }
     if (text.startsWith(sosPrefix)) {
       final parts = text.substring(sosPrefix.length).split('|');
-      if (parts.length < 2) return null;
-      final ts = DateTime.tryParse(parts[1]);
+      if (parts.length < 3) return null;
+      final ts = DateTime.tryParse(parts[2]);
       if (ts == null) return null;
-      return BlePeerMessage.sos(deviceId: parts[0], timestamp: ts.toLocal());
+      return BlePeerMessage.sos(
+        deviceId: parts[0],
+        userId: int.tryParse(parts[1]) ?? 0,
+        timestamp: ts.toLocal(),
+      );
     }
     return null;
   }
@@ -164,10 +174,12 @@ class BlePeerMessage {
 
   factory BlePeerMessage.sos({
     required String deviceId,
+    required int userId,
     required DateTime timestamp,
   }) => BlePeerMessage._(
     type: BlePeerMessageType.sos,
     deviceId: deviceId,
+    userId: userId,
     timestamp: timestamp,
   );
 

@@ -39,7 +39,10 @@ class MemberDetailScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(showBack: true, centerTitle: 'Detail Anggota'),
+      appBar: const JejakAmanStatusBar(
+        showBack: true,
+        centerTitle: 'Detail Anggota',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
         children: [
@@ -56,24 +59,42 @@ class MemberDetailScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      selected.isLocal ? '${selected.name} (Anda)' : selected.name,
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                      selected.isLocal
+                          ? '${selected.name} (Anda)'
+                          : selected.name,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
-                      selected.isLeader ? 'HOST' : selected.isLocal ? 'Anda' : 'MEMBER',
-                      style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+                      selected.isLeader
+                          ? 'HOST'
+                          : selected.isLocal
+                          ? 'Anda'
+                          : 'MEMBER',
+                      style: TextStyle(
+                        color: accent,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       selected.isLocal
                           ? 'Perangkat ini — tidak dipantau BLE'
                           : selected.status.connectionLabel,
-                      style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: accent,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.12),
                   borderRadius: AppRadius.pill,
@@ -86,10 +107,7 @@ class MemberDetailScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          GroupMapView(
-            members: [selected],
-            height: 200,
-          ),
+          GroupMapView(members: [selected], height: 200),
           const SizedBox(height: 16),
           _InfoRow(
             label: 'Status',
@@ -100,7 +118,7 @@ class MemberDetailScreen extends StatelessWidget {
             value: selected.lastLocation == null
                 ? 'Belum ada lokasi'
                 : '${selected.lastLocation!.latitude.toStringAsFixed(5)}, '
-                    '${selected.lastLocation!.longitude.toStringAsFixed(5)}',
+                      '${selected.lastLocation!.longitude.toStringAsFixed(5)}',
           ),
           _InfoRow(
             label: 'Last update',
@@ -112,7 +130,10 @@ class MemberDetailScreen extends StatelessWidget {
                 ? 'Tidak dipantau'
                 : '${selected.distanceMeters.toStringAsFixed(1)} m (estimasi RSSI)',
           ),
-          _InfoRow(label: 'Device ID', value: selected.deviceId ?? 'Belum terdaftar'),
+          _InfoRow(
+            label: 'Device ID',
+            value: selected.deviceId ?? 'Belum terdaftar',
+          ),
           const SizedBox(height: 20),
           TextButton(
             onPressed: () => context.push(RouteNames.sos),
@@ -137,7 +158,10 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.onSurfaceVariant)),
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.onSurfaceVariant),
+            ),
           ),
           Flexible(
             child: Text(

@@ -206,6 +206,40 @@ class _SosScreenState extends State<SosScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.onSurfaceVariant),
             ),
+            const SizedBox(height: 16),
+            Center(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('SOS Telah Ditangani'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.secondary,
+                ),
+                onPressed: () async {
+                  final resolved = await showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('Tandai SOS selesai?'),
+                      content: const Text(
+                        'Status SOS akan diubah menjadi RESOLVED. Anda dapat mengirim SOS baru jika diperlukan.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          child: const Text('Batal'),
+                        ),
+                        ElevatedButton(
+                          onPressed: () => Navigator.pop(dialogContext, true),
+                          child: const Text('Selesaikan'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (resolved == true && mounted) {
+                    context.read<SafetyMonitorService>().resetSos();
+                  }
+                },
+              ),
+            ),
           ],
           const SizedBox(height: 28),
           const Text(

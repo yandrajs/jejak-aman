@@ -34,16 +34,31 @@ class HikerStatusCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   isSafe ? 'Status Aman' : 'Perlu Perhatian',
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                _StatItem(icon: Icons.terrain, label: 'Elevasi', value: '${elevation.toStringAsFixed(0)} m'),
-                _StatItem(icon: Icons.speed, label: 'Kecepatan', value: '${speed.toStringAsFixed(1)} km/j'),
-                _StatItem(icon: Icons.timer, label: 'Durasi', value: Formatters.duration(duration)),
+                _StatItem(
+                  icon: Icons.terrain,
+                  label: 'Elevasi',
+                  value: '${elevation.toStringAsFixed(0)} m',
+                ),
+                _StatItem(
+                  icon: Icons.speed,
+                  label: 'Kecepatan',
+                  value: '${speed.toStringAsFixed(1)} km/j',
+                ),
+                _StatItem(
+                  icon: Icons.timer,
+                  label: 'Durasi',
+                  value: Formatters.duration(duration),
+                ),
               ],
             ),
           ],
@@ -71,7 +86,10 @@ class _StatItem extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primary, size: 22),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          ),
           Text(
             label,
             style: TextStyle(

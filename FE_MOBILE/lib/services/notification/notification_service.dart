@@ -17,7 +17,8 @@ class MockNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> showLocalSafetyAlert(String message) async => events.add(message);
+  Future<void> showLocalSafetyAlert(String message) async =>
+      events.add(message);
 }
 
 /// Uses the Android notification bridge in the existing native module.
@@ -27,12 +28,16 @@ class PlatformNotificationService implements NotificationService {
   @override
   Future<void> showLocal({required String title, required String body}) async {
     try {
-      await _channel.invokeMethod('sendNotification', {'title': title, 'body': body});
+      await _channel.invokeMethod('sendNotification', {
+        'title': title,
+        'body': body,
+      });
     } on MissingPluginException {
       // Non-Android targets do not have a notification bridge.
     }
   }
 
   @override
-  Future<void> showLocalSafetyAlert(String message) => showLocal(title: 'JejakAman', body: message);
+  Future<void> showLocalSafetyAlert(String message) =>
+      showLocal(title: 'JejakAman', body: message);
 }

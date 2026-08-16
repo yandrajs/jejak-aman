@@ -15,7 +15,7 @@ class ModeSelectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(),
+      appBar: const JejakAmanStatusBar(centerTitle: 'Mode Pendakian'),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
         children: [
@@ -34,7 +34,8 @@ class ModeSelectionScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.stackLg),
           _ModeCard(
             title: 'Solo Mode',
-            subtitle: 'Tracking GPS, safety check, dan SOS lokal untuk pendaki mandiri.',
+            subtitle:
+                'Tracking GPS, safety check, dan SOS lokal untuk pendaki mandiri.',
             icon: Icons.person,
             color: AppColors.primary,
             onTap: () => context.push(RouteNames.soloSetup),

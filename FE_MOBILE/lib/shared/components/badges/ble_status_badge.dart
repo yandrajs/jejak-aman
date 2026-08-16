@@ -4,11 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/models/ble_status.dart';
 
 class BleStatusBadge extends StatelessWidget {
-  const BleStatusBadge({
-    super.key,
-    required this.status,
-    this.compact = false,
-  });
+  const BleStatusBadge({super.key, required this.status, this.compact = false});
 
   final BleStatus status;
   final bool compact;

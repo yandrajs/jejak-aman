@@ -28,24 +28,30 @@ class CustomButton extends StatelessWidget {
         ? const SizedBox(
             height: 20,
             width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
           )
         : icon != null
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 20),
-                  const SizedBox(width: 8),
-                  Text(label),
-                ],
-              )
-            : Text(label);
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20),
+              const SizedBox(width: 8),
+              Text(label),
+            ],
+          )
+        : Text(label);
 
     Widget button;
     switch (variant) {
       case CustomButtonVariant.outline:
-        button = OutlinedButton(onPressed: isLoading ? null : onPressed, child: child);
+        button = OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          child: child,
+        );
       case CustomButtonVariant.secondary:
         button = ElevatedButton(
           onPressed: isLoading ? null : onPressed,
@@ -59,9 +65,14 @@ class CustomButton extends StatelessWidget {
           child: child,
         );
       case CustomButtonVariant.primary:
-        button = ElevatedButton(onPressed: isLoading ? null : onPressed, child: child);
+        button = ElevatedButton(
+          onPressed: isLoading ? null : onPressed,
+          child: child,
+        );
     }
 
-    return isExpanded ? SizedBox(width: double.infinity, child: button) : button;
+    return isExpanded
+        ? SizedBox(width: double.infinity, child: button)
+        : button;
   }
 }

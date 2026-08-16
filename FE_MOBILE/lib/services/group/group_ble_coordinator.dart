@@ -9,11 +9,12 @@ import '../gps/gps_service.dart';
 import '../notification/notification_service.dart';
 import 'ble_message_codec.dart';
 import 'group_member_mapper.dart';
+import 'group_proximity.dart';
 
 typedef GroupMembersChanged = void Function(List<GroupMemberSafety> members);
 typedef GroupDisconnectAlert = void Function(GroupMemberSafety member);
 typedef GroupSessionFinished = void Function();
-typedef GroupSosReceived = void Function(String memberName);
+typedef GroupSosReceived = void Function(IncomingSosAlert alert);
 
 /// Orchestrates BLE advertise + scan, proximity, location exchange, and disconnect propagation.
 // ignore_for_file: prefer_initializing_formals
@@ -46,9 +47,45 @@ class GroupBleCoordinator {
   final Map<String, double> _smoothedRssi = {};
   final Map<String, DateTime> _lastConnectAttemptByDeviceId = {};
 
+  /// [DIAG] Waktu observation BLE valid terakhir diterima (untuk log saja,
+  /// tidak memengaruhi keputusan status). Dipakai membuktikan apakah scanner
+  /// macet diam-diam (isScanningNow true tapi tanpa hasil).
+  DateTime? _lastScanResultAt;
+
   /// Recent BLE sightings kept so observations are re-applied once a peer's
   /// `device_id` arrives from the API (registration is best-effort and late).
   final Map<String, BleDeviceObservation> _recentObservations = {};
+
+  /// SOS deduplication: keys (deviceId|timestamp) that were already surfaced.
+  /// Prevents the same incoming SOS from being shown multiple times when the
+  /// mesh delivers the identical message through more than one BLE path.
+  final Set<String> _seenSosKeys = {};
+  final Map<String, DateTime> _sosKeyTime = {};
+
+  static const Duration sosDedupWindow = Duration(minutes: 3);
+
+  /// Batas toleransi umur pesan SOS dari peer. Pesan yang lebih tua dianggap
+  /// sisa broadcast sesi/percakapan lama dan diabaikan agar tidak memicu alarm
+  /// palsu ketika dua HP berdekatan.
+  static const Duration sosMaxAge = Duration(minutes: 2);
+
+  /// Interval re-broadcast SOS pending ke mesh.
+  static const Duration sosRelayInterval = Duration(seconds: 5);
+
+  /// Window dedup SESSION_END (mencegah relay loop).
+  static const Duration sessionEndDedupWindow = Duration(minutes: 3);
+
+  /// SESSION_END deduplication: satu SESSION_END hanya diproses sekali per
+  /// identitas (groupId + timestamp) agar relay mesh tidak mengulang teardown.
+  final Set<String> _seenSessionEndKeys = {};
+  final Map<String, DateTime> _sessionEndKeyTime = {};
+
+  /// SOS yang masih fresh dan sedang di-relay berulang ke seluruh mesh. Pesan
+  /// BLE hanya sampai ke device dengan koneksi GATT langsung; re-broadcast
+  /// periodik memastikan device yang baru terhubung ikut menerima.
+  String? _pendingSosRelayPayload;
+  DateTime? _pendingSosRelayTimestamp;
+  DateTime? _pendingSosRelayLastSentAt;
 
   DateTime? _lastLocationSharedAt;
 
@@ -63,6 +100,7 @@ class GroupBleCoordinator {
   Timer? _locationTimer;
   String? _localDeviceId;
   String? _sessionId;
+  String? _groupId;
   int? _localUserId;
   bool _active = false;
 
@@ -72,10 +110,12 @@ class GroupBleCoordinator {
     required List<GroupMemberSafety> members,
     required String sessionId,
     required int localUserId,
+    String? groupId,
   }) async {
     if (_active) return;
     _active = true;
     _sessionId = sessionId;
+    _groupId = groupId;
     _localUserId = localUserId;
     _members = List.of(members);
     _localDeviceId = await _ble.localDeviceId;
@@ -112,7 +152,6 @@ class GroupBleCoordinator {
   void notifyMembers() => onMembersChanged(List.unmodifiable(_members));
 
   Future<void> stop() async {
-    if (!_active) return;
     _active = false;
     _proximityTimer?.cancel();
     _proximityTimer = null;
@@ -124,7 +163,19 @@ class GroupBleCoordinator {
     _smoothedRssi.clear();
     _lastConnectAttemptByDeviceId.clear();
     _recentObservations.clear();
+    _seenSosKeys.clear();
+    _sosKeyTime.clear();
+    _seenSessionEndKeys.clear();
+    _sessionEndKeyTime.clear();
+    _pendingSosRelayPayload = null;
+    _pendingSosRelayTimestamp = null;
+    _pendingSosRelayLastSentAt = null;
     _lastLocationSharedAt = null;
+    _members = const [];
+    _sessionId = null;
+    _groupId = null;
+    _localUserId = null;
+    _localDeviceId = null;
   }
 
   void dispose() {
@@ -150,24 +201,15 @@ class GroupBleCoordinator {
   }
 
   /// Peer state machine: never-detected = unknown, detected = AMAN,
-  /// only the proximity timeout marks a peer TIDAK AMAN.
+  /// only the proximity timeout marks a peer TIDAK AMAN. Delegates to the
+  /// pure [resolveProximityStatus] so the RSSI/presence rules are unit-testable.
   SafetyStatus _rssiToStatus(double smoothedRssi, SafetyStatus currentStatus) {
-    final hysteresis = GroupModeConfig.rssiHysteresis;
-    final safeThresh = GroupModeConfig.rssiSafeThreshold;
-
-    if (currentStatus == SafetyStatus.unknown || currentStatus.isUnsafe) {
-      return SafetyStatus.safe;
-    }
-
-    if (currentStatus == SafetyStatus.safe) {
-      return smoothedRssi < (safeThresh - hysteresis)
-          ? SafetyStatus.warning
-          : SafetyStatus.safe;
-    }
-
-    return smoothedRssi > (safeThresh + hysteresis)
-        ? SafetyStatus.safe
-        : SafetyStatus.warning;
+    return resolveProximityStatus(
+      smoothedRssi,
+      currentStatus,
+      rssiSafeThreshold: GroupModeConfig.rssiSafeThreshold,
+      rssiHysteresis: GroupModeConfig.rssiHysteresis,
+    );
   }
 
   void _onObservation(BleDeviceObservation observation) {
@@ -176,17 +218,31 @@ class GroupBleCoordinator {
     if (deviceId.isEmpty || deviceId == _localDeviceId) return;
     _recentObservations[deviceId] = observation;
 
-    // Throttle GATT connects per peer so connect/disconnect churn does not
-    // starve scanning and trigger false CRITICAL. Proximity relies on
-    // advertisement RSSI only; GATT is used for message exchange.
-    if (observation.device != null && _shouldAttemptGattConnect(deviceId)) {
+    // Resolve member identity FIRST. GATT connects are throttled per peer and
+    // ONLY for known ACTIVE members — connecting to foreign devices in range
+    // (other groups / leftover sessions) causes connect/disconnect churn that
+    // starves the scanner and triggers false "tidak terdeteksi" for members
+    // who are actually right next to each other.
+    final memberId = GroupMemberMapper.memberIdForDeviceId(_members, deviceId);
+    final knownMember = memberId != null;
+    if (knownMember &&
+        observation.device != null &&
+        _shouldAttemptGattConnect(deviceId)) {
       unawaited(_ble.connectToPeerDevice(deviceId, observation.device!));
     }
 
-    final memberId = GroupMemberMapper.memberIdForDeviceId(_members, deviceId);
-    if (memberId == null) return;
-
+    // Update last-BLE-seen SEBELUM pengecekan identity: setiap successful
+    // discovery peer yang valid WAJIB memperbarui timestamp yang dipakai
+    // timeout proximity, meski `member.deviceId` belum sinkron (backend
+    // offline / registerDevice gagal). Tanpa ini, satu-satunya penulis
+    // timestamp adalah pesan location dengan clock-skew payload → false
+    // "elapsed besar, padahal scanner aktif" (bukti: lastResultAge kecil
+    // tapi elapsed 152s).
     _lastSeenByDeviceId[deviceId] = observation.detectedAt;
+    _lastScanResultAt = observation.detectedAt;
+
+    if (!knownMember) return;
+
     _alertedDisconnectIds.remove(memberId);
 
     final index = _members.indexWhere((m) => m.id == memberId);
@@ -258,7 +314,7 @@ class GroupBleCoordinator {
       case BlePeerMessageType.disconnect:
         _applyPeerDisconnect(message.deviceId);
       case BlePeerMessageType.sessionEnd:
-        onSessionFinishedByHost?.call();
+        _applyPeerSessionEnd(message);
       case BlePeerMessageType.safeCheck:
         _applyPeerSafe(message);
       case BlePeerMessageType.sos:
@@ -266,9 +322,40 @@ class GroupBleCoordinator {
     }
   }
 
-  /// Peer confirmed "Saya Aman": their BLE connection is alive, so restore the
-  /// safe status and refresh their last-seen (avoids false CRITICAL when a
-  /// peer is present but its check-in broadcast is the only recent signal).
+  /// SESSION_END dari HOST. Prefix membawa groupId pengirim di field deviceId.
+  /// Hanya proses jika groupId cocok dengan group aktif (isolasi antar-group),
+  /// dengan dedup + relay mesh agar SEMUA member (termasuk yang belum
+  /// terhubung GATT langsung ke host) langsung keluar dari dashboard.
+  void _applyPeerSessionEnd(BlePeerMessage message) {
+    if (message.deviceId != _groupId) return;
+
+    final key =
+        '${message.deviceId}|${message.timestamp.toUtc().toIso8601String()}';
+    final now = DateTime.now();
+    _sessionEndKeyTime.removeWhere((_, time) {
+      return now.difference(time) > sessionEndDedupWindow;
+    });
+    // Sudah pernah diproses (baik dari host langsung maupun relay peers).
+    if (!_seenSessionEndKeys.add(key)) return;
+    _sessionEndKeyTime[key] = now;
+
+    // Relai ke peer lain agar member yang tidak terhubung langsung ke host
+    // tetap mengetahui session berakhir. Dedup key mencegah infinite loop.
+    if (_active) {
+      final relayPayload = BleMessageCodec.sessionEnd(
+        groupId: _groupId!,
+        timestamp: message.timestamp,
+      );
+      unawaited(_ble.broadcastMessage(relayPayload));
+    }
+
+    onSessionFinishedByHost?.call();
+  }
+
+  /// Peer confirmed "Saya Aman" (manual override): BLE connection is alive, so
+  /// restore SAFE and refresh last-seen. This does NOT disable BLE monitoring —
+  /// if the member then stays undetected past the timeout, ProximityEngine still
+  /// transitions to CRITICAL (avoids false CRITICAL on temporary signal gaps).
   void _applyPeerSafe(BlePeerMessage message) {
     final memberId = GroupMemberMapper.memberIdForDeviceId(
       _members,
@@ -285,8 +372,14 @@ class GroupBleCoordinator {
       lastDetected: now,
       deviceId: _members[index].deviceId ?? message.deviceId,
     );
-    _lastSeenByDeviceId[message.deviceId] = now;
+    _lastSeenByDeviceId[message.deviceId] = DateTime.now();
     _alertedDisconnectIds.remove(memberId);
+    if (kDebugMode) {
+      // [DIAG] Presence via "Saya Aman" — waktu kedatangan, bukan payload.
+      debugPrint(
+        '[BLE][diag] lastSeen updated ${message.deviceId} via safe at ${DateTime.now()}',
+      );
+    }
     notifyMembers();
   }
 
@@ -295,15 +388,80 @@ class GroupBleCoordinator {
   /// the same time. This is a remote signal — we never auto-reflect it as an
   /// outgoing SOS broadcast to avoid alarm loops.
   void _applyPeerSos(BlePeerMessage message) {
-    final memberId = GroupMemberMapper.memberIdForDeviceId(
+    // DEDUPLICATION: satu SOS peer hanya diproses sekali per identitas
+    // (deviceId + timestamp). BLE mesh mengirim via 2 jalur (native notify +
+    // GATT write) sehingga pesan yang sama bisa tiba dua kali; tanpa dedup ini
+    // user akan melihat SOS berulang. Key kadaluarsa setelah beberapa menit
+    // agar SOS baru yang sah tetap lolos.
+    final key =
+        '${message.deviceId}|${message.timestamp.toUtc().toIso8601String()}';
+    final now = DateTime.now();
+    _seenSosKeys.removeWhere(
+      (k) => now.difference(_sosKeyTime[k] ?? now) > sosDedupWindow,
+    );
+    if (!_seenSosKeys.add(key)) return;
+    _sosKeyTime[key] = now;
+
+    // STALE-SOS GUARD: SOP pesan SOS yang timestamp-nya sudah terlalu lama
+    // (biasanya sisa broadcast sesi sebelumnya / buffered) diabaikan. Hanya
+    // SOS segar (< sosMaxAge) yang boleh memicu alarm.
+    final age = now.difference(message.timestamp);
+    if (age.isNegative || age > sosMaxAge) {
+      if (kDebugMode) {
+        debugPrint(
+          '[BLE] SOS ignored from ${message.deviceId} (stale '
+          'age=${age.inSeconds}s).',
+        );
+      }
+      return;
+    }
+
+    // FALSE-ALARM GUARD: pesan SOS BLE tidak membawa groupId/sessionId.
+    // Hanya tayangkan jika pengirim adalah member AKTIF session ini. Identitas
+    // di-resolve dari deviceId ATAU userId (payload SOS kini membawa userId),
+    // sehingga SOS tetap diterima walau deviceId belum sinkron (backend offline).
+    if (message.deviceId.isEmpty || message.deviceId == _localDeviceId) {
+      return;
+    }
+    var memberId = GroupMemberMapper.memberIdForDeviceId(
       _members,
       message.deviceId,
     );
+    if (memberId == null && (message.userId == null || message.userId! <= 0)) {
+      if (kDebugMode) {
+        debugPrint(
+          '[BLE] SOS ignored from unknown device ${message.deviceId} '
+          '(bukan member aktif).',
+        );
+      }
+      return;
+    }
+    // Fallback via userId: tetap valid saat deviceId belum dikenal.
+    if (memberId == null) {
+      memberId = GroupMemberMapper.memberIdForDeviceId(
+        _members,
+        '',
+        userId: message.userId,
+      );
+    }
+    if (memberId == null) {
+      if (kDebugMode) {
+        debugPrint(
+          '[BLE] SOS ignored from user ${message.userId} (bukan member aktif).',
+        );
+      }
+      return;
+    }
+
     final member = indexOf(memberId);
     final name = member?.name ?? 'Anggota';
-    _lastSeenByDeviceId[message.deviceId] = message.timestamp;
-    if (memberId != null) {
-      _alertedDisconnectIds.remove(memberId);
+    _lastSeenByDeviceId[message.deviceId] = DateTime.now();
+    _alertedDisconnectIds.remove(memberId);
+    if (kDebugMode) {
+      // [DIAG] Presence via incoming SOS — waktu kedatangan, bukan payload.
+      debugPrint(
+        '[BLE][diag] lastSeen updated ${message.deviceId} via sos at ${DateTime.now()}',
+      );
     }
     unawaited(
       _notifications.showLocal(
@@ -311,7 +469,34 @@ class GroupBleCoordinator {
         body: '$name mengirim sinyal SOS. Periksa kondisi kelompok.',
       ),
     );
-    onSosReceived?.call(name);
+    final point = member?.lastLocation;
+    onSosReceived?.call(
+      IncomingSosAlert(
+        memberId: memberId,
+        memberName: name,
+        userId: member?.userId ?? message.userId?.toString(),
+        isLeader: member?.isLeader ?? false,
+        receivedAt: message.timestamp,
+        latitude: point?.latitude,
+        longitude: point?.longitude,
+        lastLocationAt: member?.lastLocationAt,
+      ),
+    );
+
+    // MESH RELAY: pesan SOS hanya sampai ke device dengan koneksi GATT
+    // LANGSUNG ke pengirim. Simpan SOS segar dan broadcast berulang (dipicu
+    // periodic di _evaluateProximity) agar device yang baru terhubung ikut
+    // menerima. Dedup key deviceId|timestamp mencegah alarm ganda di penerima.
+    if (_active) {
+      _pendingSosRelayPayload = BleMessageCodec.sos(
+        deviceId: message.deviceId,
+        userId: message.userId ?? 0,
+        timestamp: message.timestamp,
+      );
+      _pendingSosRelayTimestamp = message.timestamp;
+      _pendingSosRelayLastSentAt = null;
+      unawaited(_ble.broadcastMessage(_pendingSosRelayPayload!));
+    }
   }
 
   GroupMemberSafety? indexOf(String? memberId) {
@@ -337,14 +522,30 @@ class GroupBleCoordinator {
       longitude: message.longitude!,
       timestamp: message.timestamp,
     );
-    _members[index] = _members[index].copyWith(
+
+    // Presence update: lastSeen & lokasi selalu dicatat, disconnect alert
+    // dibersihkan. Status HANYA di-recovery dari unsafe (notDetected) —
+    // member yang sedang WARNING karena RSSI lemah TIDAK dipaksa SAFE oleh
+    // pesan lokasi, sehingga status tidak berkedip.
+    final current = _members[index];
+    final recovered = current.status.isUnsafe
+        ? SafetyStatus.safe
+        : current.status;
+    _members[index] = current.copyWith(
       lastLocation: point,
       lastLocationAt: message.timestamp,
       lastDetected: message.timestamp,
-      status: SafetyStatus.safe,
+      status: recovered,
       deviceId: _members[index].deviceId ?? message.deviceId,
     );
-    _lastSeenByDeviceId[message.deviceId] = message.timestamp;
+    _lastSeenByDeviceId[message.deviceId] = DateTime.now();
+    _alertedDisconnectIds.remove(memberId);
+    if (kDebugMode) {
+      // [DIAG] Presence via location — waktu KEDATANGAN (bukan payload stale).
+      debugPrint(
+        '[BLE][diag] lastSeen updated ${message.deviceId} via location at ${DateTime.now()} status=${recovered.name}',
+      );
+    }
     notifyMembers();
   }
 
@@ -359,6 +560,11 @@ class GroupBleCoordinator {
     final now = DateTime.now();
     var changed = false;
 
+    // Re-broadcast SOS yang masih fresh agar device yang baru terhubung ikut
+    // menerima. Ini bukan deteksi proximity, jadi TIDAK ter-blok oleh guard
+    // scanner di bawah (relay hanya broadcast, tidak butuh scan aktif).
+    _relayPendingSos(now);
+
     // RESTART/GAP GUARD
     // If the platform scanner is momentarily not running (stop/start
     // transition, or GATT connect churn pausing the scan), do NOT conclude
@@ -372,12 +578,19 @@ class GroupBleCoordinator {
 
     for (var i = 0; i < _members.length; i++) {
       final member = _members[i];
-      if (member.isLocal) continue;
+      // Jangan pernah mem-probe/menandai DIRI SENDIRI sebagai hilang. Saat
+      // localUserId sempat null (offline), member sendiri bisa dianggap remote
+      // oleh dirinya sendiri → false "tidak terdeteksi" berulang tiap 60 detik.
+      if (!shouldProbeMember(
+        isLocal: member.isLocal,
+        deviceId: member.deviceId,
+        localDeviceId: _localDeviceId,
+      )) {
+        continue;
+      }
 
       final deviceId = member.deviceId;
-      if (deviceId == null || deviceId.isEmpty) continue;
-
-      final lastSeen = _lastSeenByDeviceId[deviceId];
+      final lastSeen = _lastSeenByDeviceId[deviceId!];
       if (lastSeen == null) continue;
 
       final elapsed = now.difference(lastSeen);
@@ -388,15 +601,63 @@ class GroupBleCoordinator {
           ' scannerActive=${_ble.isScanningNow}'
           ' status=${member.status.name}',
         );
+        // [DIAG] Status scanner ("aktif" tapi tanpa hasil?) — untuk log saja.
+        final lastResult = _lastScanResultAt;
+        final smoothed = _smoothedRssi[deviceId];
+        debugPrint(
+          '[BLE][diag] peer=${member.name}'
+          ' lastBleSeenAt=${lastSeen.toIso8601String()}'
+          ' elapsed=${elapsed.inSeconds}s'
+          ' lastResultAge=${lastResult == null ? -1 : now.difference(lastResult).inSeconds}s'
+          ' rssi=${smoothed == null ? '?' : smoothed.toStringAsFixed(1)}'
+          ' scannerActive=${_ble.isScanningNow}'
+          ' status=${member.status.name}',
+        );
       }
-      if (elapsed <= GroupModeConfig.connectionTimeout) continue;
+      // Jangan ubah status karena missing packet singkat: hanya ketika
+      // lastSeenAt sudah melewati timeout barulah member boleh dianggap lost.
+      if (!isLostPastTimeout(
+        lastSeen: lastSeen,
+        now: now,
+        timeout: GroupModeConfig.connectionTimeout,
+      )) {
+        continue;
+      }
       if (member.status.isUnsafe) continue;
 
-      _markMemberUnsafe(member.id, propagate: true);
+      // IMPORTANT: do NOT propagate a DISCONNECT for a proximity timeout.
+      // Each device independently times out its peers; broadcasting a DISC
+      // here makes one scanner gap (or one device's stale lastSeen) spread
+      // the false "tidak terdeteksi" to every other phone nearby. DISCONNECT
+      // is only broadcast when a member explicitly leaves the group.
+      _markMemberUnsafe(member.id, propagate: false);
       changed = true;
     }
 
     if (changed) notifyMembers();
+  }
+
+  /// Relai ulang SOS segar yang sedang pending ke seluruh mesh. Dipanggil
+  /// periodik (dari timer proximity) sehingga device yang baru connect ikut
+  /// menerima. Identity asli (deviceId|timestamp) dipertahankan → penerima
+  /// tetap dedup (tidak alarm ganda).
+  void _relayPendingSos(DateTime now) {
+    final payload = _pendingSosRelayPayload;
+    final ts = _pendingSosRelayTimestamp;
+    if (payload == null || ts == null || !_active) return;
+
+    final age = now.difference(ts);
+    if (age.isNegative || age > sosMaxAge) {
+      _pendingSosRelayPayload = null;
+      _pendingSosRelayTimestamp = null;
+      _pendingSosRelayLastSentAt = null;
+      return;
+    }
+
+    final last = _pendingSosRelayLastSentAt;
+    if (last != null && now.difference(last) < sosRelayInterval) return;
+    _pendingSosRelayLastSentAt = now;
+    unawaited(_ble.broadcastMessage(payload));
   }
 
   void _markMemberUnsafe(String memberId, {required bool propagate}) {
@@ -404,7 +665,30 @@ class GroupBleCoordinator {
     if (index < 0) return;
 
     final member = _members[index];
-    if (member.isLocal || member.status.isUnsafe) return;
+    // Proteksi ganda: jangan pernah menandai DIRI SENDIRI atau member tak layak
+    // probe sebagai tidak aman.
+    if (!shouldProbeMember(
+      isLocal: member.isLocal,
+      deviceId: member.deviceId,
+      localDeviceId: _localDeviceId,
+    )) {
+      return;
+    }
+    if (member.status.isUnsafe) return;
+
+    if (kDebugMode) {
+      // [DIAG] Alasan member ditandai tidak aman (timeout vs DISC eksplisit).
+      final deviceId = member.deviceId;
+      final lastSeen = deviceId == null ? null : _lastSeenByDeviceId[deviceId];
+      final age = lastSeen == null
+          ? -1
+          : DateTime.now().difference(lastSeen).inSeconds;
+      debugPrint(
+        '[BLE][diag] MARK UNSAFE ${member.name}'
+        ' reason=${propagate ? 'disconnect-broadcast' : 'proximity-or-disc'}'
+        ' age=${age}s status=${member.status.name}',
+      );
+    }
 
     _members[index] = member.copyWith(status: SafetyStatus.notDetected);
     _alertedDisconnectIds.add(memberId);

@@ -47,7 +47,7 @@ class _HikingHistoryScreenState extends State<HikingHistoryScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(),
+      appBar: const JejakAmanStatusBar(centerTitle: 'Riwayat'),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -62,8 +62,10 @@ class _HikingHistoryScreenState extends State<HikingHistoryScreen> {
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primaryFixed.withValues(alpha: 0.25),
                     borderRadius: AppRadius.pill,
@@ -114,18 +116,40 @@ class _HikingHistoryScreenState extends State<HikingHistoryScreen> {
                 ),
               )
             else
-              ...items.map((h) => _HistoryCard(item: h, onDelete: () async {
-                final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-                  title: const Text('Hapus riwayat?'),
-                  content: const Text('Riwayat pendakian ini akan dihapus dari perangkat.'),
-                  actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')), ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Hapus'))],
-                ));
-                if (confirmed == true) { 
-                  if (!context.mounted) return;
-                  await context.read<LocalSafetyRepository>().deleteHistory(h.id); 
-                  await _load(); 
-                }
-              })),
+              ...items.map(
+                (h) => _HistoryCard(
+                  item: h,
+                  onDelete: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Hapus riwayat?'),
+                        content: const Text(
+                          'Riwayat pendakian ini akan dihapus dari perangkat.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: const Text('Batal'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: const Text('Hapus'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed == true) {
+                      if (!context.mounted) return;
+                      await context.read<LocalSafetyRepository>().deleteHistory(
+                        h.id,
+                      );
+                      await _load();
+                    }
+                  },
+                ),
+              ),
           ],
         ),
       ),
@@ -141,16 +165,16 @@ class _HistoryCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   Color get _tone => switch (item.outcome) {
-        HikingSafetyOutcome.safe => AppColors.secondary,
-        HikingSafetyOutcome.warning => AppColors.warning,
-        HikingSafetyOutcome.critical => AppColors.error,
-      };
+    HikingSafetyOutcome.safe => AppColors.secondary,
+    HikingSafetyOutcome.warning => AppColors.warning,
+    HikingSafetyOutcome.critical => AppColors.error,
+  };
 
   IconData get _icon => switch (item.outcome) {
-        HikingSafetyOutcome.safe => Icons.check_circle,
-        HikingSafetyOutcome.warning => Icons.warning,
-        HikingSafetyOutcome.critical => Icons.error,
-      };
+    HikingSafetyOutcome.safe => Icons.check_circle,
+    HikingSafetyOutcome.warning => Icons.warning,
+    HikingSafetyOutcome.critical => Icons.error,
+  };
 
   String _fmtDuration(Duration d) {
     if (d.inHours > 0) {
@@ -189,13 +213,30 @@ class _HistoryCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(top: 0, right: 0, child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(_icon, color: _tone), IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Hapus riwayat', onPressed: onDelete)])),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(_icon, color: _tone),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Hapus riwayat',
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 item.mountainName,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               Text(
                 _fmtDate(item.date),

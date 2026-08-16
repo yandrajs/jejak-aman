@@ -45,7 +45,8 @@ class GroupRequirementsChecker {
     if (!await _ble.checkBluetooth()) {
       return const GroupRequirementsResult(
         ready: false,
-        blockingReason: 'Bluetooth harus diaktifkan untuk menggunakan Group Mode.',
+        blockingReason:
+            'Bluetooth harus diaktifkan untuk menggunakan Group Mode.',
       );
     }
 

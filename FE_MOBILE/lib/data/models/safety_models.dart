@@ -1,6 +1,13 @@
 enum HikingMode { solo, group }
 
-enum SafetyStatus { unknown, safe, approaching, outOfRange, notDetected, warning }
+enum SafetyStatus {
+  unknown,
+  safe,
+  approaching,
+  outOfRange,
+  notDetected,
+  warning,
+}
 
 enum GpsMode { real, mock }
 
@@ -8,31 +15,31 @@ enum HikingSafetyOutcome { safe, warning, critical }
 
 extension SafetyStatusText on SafetyStatus {
   String get label => switch (this) {
-        SafetyStatus.unknown => 'MENUNGGU KONEKSI',
-        SafetyStatus.safe => 'AMAN',
-        SafetyStatus.approaching => 'AMAN',
-        SafetyStatus.outOfRange => 'TIDAK AMAN',
-        SafetyStatus.notDetected => 'TIDAK AMAN',
-        SafetyStatus.warning => 'PERLU PERHATIAN',
-      };
+    SafetyStatus.unknown => 'MENUNGGU KONEKSI',
+    SafetyStatus.safe => 'AMAN',
+    SafetyStatus.approaching => 'AMAN',
+    SafetyStatus.outOfRange => 'TIDAK AMAN',
+    SafetyStatus.notDetected => 'TIDAK AMAN',
+    SafetyStatus.warning => 'PERLU PERHATIAN',
+  };
 
   String get shortLabel => switch (this) {
-        SafetyStatus.unknown => 'Menunggu koneksi',
-        SafetyStatus.safe => 'Aman',
-        SafetyStatus.approaching => 'Aman',
-        SafetyStatus.outOfRange => 'Tidak aman',
-        SafetyStatus.notDetected => 'Tidak aman',
-        SafetyStatus.warning => 'Waspada',
-      };
+    SafetyStatus.unknown => 'Menunggu koneksi',
+    SafetyStatus.safe => 'Aman',
+    SafetyStatus.approaching => 'Aman',
+    SafetyStatus.outOfRange => 'Tidak aman',
+    SafetyStatus.notDetected => 'Tidak aman',
+    SafetyStatus.warning => 'Waspada',
+  };
 
   String get connectionLabel => switch (this) {
-        SafetyStatus.unknown => 'Menunggu koneksi',
-        SafetyStatus.safe => 'Terhubung',
-        SafetyStatus.approaching => 'Terhubung',
-        SafetyStatus.outOfRange => 'Tidak aman',
-        SafetyStatus.notDetected => 'Tidak aman',
-        SafetyStatus.warning => 'Perlu perhatian',
-      };
+    SafetyStatus.unknown => 'Menunggu koneksi',
+    SafetyStatus.safe => 'Terhubung',
+    SafetyStatus.approaching => 'Terhubung',
+    SafetyStatus.outOfRange => 'Tidak aman',
+    SafetyStatus.notDetected => 'Tidak aman',
+    SafetyStatus.warning => 'Perlu perhatian',
+  };
 
   bool get isUnsafe =>
       this == SafetyStatus.notDetected || this == SafetyStatus.outOfRange;
@@ -182,22 +189,21 @@ class GroupMemberSafety {
     String? deviceId,
     GpsPoint? lastLocation,
     DateTime? lastLocationAt,
-  }) =>
-      GroupMemberSafety(
-        id: id,
-        userId: userId,
-        name: name,
-        battery: battery ?? this.battery,
-        distanceMeters: distanceMeters ?? this.distanceMeters,
-        status: status ?? this.status,
-        lastDetected: lastDetected ?? this.lastDetected,
-        gpsActive: gpsActive ?? this.gpsActive,
-        isLocal: isLocal ?? this.isLocal,
-        isLeader: isLeader ?? this.isLeader,
-        deviceId: deviceId ?? this.deviceId,
-        lastLocation: lastLocation ?? this.lastLocation,
-        lastLocationAt: lastLocationAt ?? this.lastLocationAt,
-      );
+  }) => GroupMemberSafety(
+    id: id,
+    userId: userId,
+    name: name,
+    battery: battery ?? this.battery,
+    distanceMeters: distanceMeters ?? this.distanceMeters,
+    status: status ?? this.status,
+    lastDetected: lastDetected ?? this.lastDetected,
+    gpsActive: gpsActive ?? this.gpsActive,
+    isLocal: isLocal ?? this.isLocal,
+    isLeader: isLeader ?? this.isLeader,
+    deviceId: deviceId ?? this.deviceId,
+    lastLocation: lastLocation ?? this.lastLocation,
+    lastLocationAt: lastLocationAt ?? this.lastLocationAt,
+  );
 
   String formatLastLocationAge(DateTime now) {
     if (lastLocationAt == null) {
@@ -234,10 +240,10 @@ class HikingHistoryItem {
   final int? memberCount;
 
   String get outcomeLabel => switch (outcome) {
-        HikingSafetyOutcome.safe => 'Safe Return',
-        HikingSafetyOutcome.warning => 'Warning',
-        HikingSafetyOutcome.critical => 'Signal Lost',
-      };
+    HikingSafetyOutcome.safe => 'Safe Return',
+    HikingSafetyOutcome.warning => 'Warning',
+    HikingSafetyOutcome.critical => 'Signal Lost',
+  };
 }
 
 class MapRegion {
@@ -286,4 +292,32 @@ class AppNotificationItem {
   final String title;
   final String body;
   final DateTime createdAt;
+}
+
+/// Informasi SOS INCOMING dari member lain (via BLE). Hanya membawa data
+/// pengirim — TIDAK pernah memicu `triggerSos()` (outgoing).
+class IncomingSosAlert {
+  const IncomingSosAlert({
+    required this.memberId,
+    required this.memberName,
+    required this.receivedAt,
+    this.userId,
+    this.isLeader = false,
+    this.latitude,
+    this.longitude,
+    this.lastLocationAt,
+  });
+
+  final String memberId;
+  final String memberName;
+  final String? userId;
+  final bool isLeader;
+  final DateTime receivedAt;
+  final double? latitude;
+  final double? longitude;
+  final DateTime? lastLocationAt;
+
+  bool get hasLocation => latitude != null && longitude != null;
+
+  String get roleLabel => isLeader ? 'HOST' : 'MEMBER';
 }

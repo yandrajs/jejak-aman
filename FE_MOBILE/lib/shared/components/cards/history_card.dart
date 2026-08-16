@@ -4,11 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/models/hiking_history_model.dart';
 
 class HistoryCard extends StatelessWidget {
-  const HistoryCard({
-    super.key,
-    required this.history,
-    this.onTap,
-  });
+  const HistoryCard({super.key, required this.history, this.onTap});
 
   final HikingHistoryModel history;
   final VoidCallback? onTap;
@@ -26,7 +22,10 @@ class HistoryCard extends StatelessWidget {
             color: AppColors.primary,
           ),
         ),
-        title: Text(history.mountainName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          history.mountainName,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         subtitle: Text(
           '${history.startedAt.day}/${history.startedAt.month}/${history.startedAt.year} • '
           '${history.distanceKm.toStringAsFixed(1)} km • '
@@ -40,7 +39,11 @@ class HistoryCard extends StatelessWidget {
           ),
           child: Text(
             history.status,
-            style: const TextStyle(color: AppColors.success, fontSize: 11, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: AppColors.success,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

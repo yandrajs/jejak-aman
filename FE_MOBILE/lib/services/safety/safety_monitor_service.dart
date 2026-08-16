@@ -7,6 +7,7 @@ import '../../core/repositories/member_repository.dart';
 import '../../core/services/ble_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../data/models/safety_models.dart';
+import '../../data/models/solo_checkpoint.dart';
 import '../../data/local/local_safety_repository.dart';
 import '../ble/ble_proximity_service.dart';
 import '../gps/gps_service.dart';
@@ -82,20 +83,27 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _startedAt;
   bool _pendingDisconnectAlert = false;
   bool _sessionEndedByHost = false;
-  String? _remoteSosMemberName;
+  IncomingSosAlert? _remoteSos;
+
+  /// Progress checkpoint solo session (diisi saat restore / mulai sesi solo).
+  SoloProgress? _soloProgress;
 
   bool get isSessionActive => _localSessionId != null;
+
+  /// Progress rencana checkpoint sesi solo (null saat tidak ada sesi/group).
+  SoloProgress? get soloProgress => _soloProgress;
   bool get consumePendingDisconnectAlert {
     final value = _pendingDisconnectAlert;
     _pendingDisconnectAlert = false;
     return value;
   }
 
-  /// Name of the member whose SOS signal was received via BLE, if any.
-  /// Consumed once by the dashboard to present the alarm UI.
-  String? consumeRemoteSos() {
-    final value = _remoteSosMemberName;
-    _remoteSosMemberName = null;
+  /// Incoming SOS from a peer consumed once by the dashboard to surface the
+  /// alarm UI with the SENDER's identity. Accepting an SOS never re-triggers
+  /// our own outgoing SOS: it only carries the remote member's information.
+  IncomingSosAlert? consumeRemoteSos() {
+    final value = _remoteSos;
+    _remoteSos = null;
     return value;
   }
 
@@ -109,7 +117,7 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
 
   List<GroupMemberSafety> get members => List.unmodifiable(_members);
   HikingSession get session => _session;
-  String get offlineStatus => 'OFFLINE — Safety system active';
+  String get offlineStatus => 'OFFLINE Safety system active';
 
   SafetyStatus get overallStatus {
     if (_members.any((m) => !m.isLocal && m.status.isUnsafe)) {
@@ -182,8 +190,20 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     required HikingMode hikingMode,
     String? name,
     String? groupId,
+    List<SoloCheckpointInput>? soloCheckpoints,
   }) async {
     if (_localSessionId != null) return;
+
+    // Cegah membuat sesi solo KEDUA ketika satu masih ACTIVE (hanya cabang
+    // solo — Group Mode tidak disentuh).
+    if (hikingMode == HikingMode.solo) {
+      final active = await localSafety?.activeSoloSession();
+      if (active != null) {
+        throw StateError(
+          'Masih ada pendakian solo aktif. Selesaikan dulu sebelum memulai yang baru.',
+        );
+      }
+    }
 
     if (hikingMode == HikingMode.group) {
       final requirements = await requirementsChecker.check();
@@ -199,11 +219,20 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     final sessionName = (name ?? '').trim().isEmpty
         ? 'Pendakian ${hikingMode.label}'
         : name!.trim();
-    _localSessionId = await localSafety?.createSession(
-      mode: hikingMode,
-      name: sessionName,
-      groupId: groupId,
-    );
+    // Solo dengan rencana checkpoint: buat sesi + checkpoint dalam satu
+    // transaksi (createSoloSession). Tanpa rencana, gunakan createSession
+    // biasa (sama seperti sebelumnya).
+    _localSessionId = soloCheckpoints != null
+        ? await localSafety?.createSoloSession(
+            mountainName: sessionName,
+            checkpoints: soloCheckpoints,
+            userId: localUserId,
+          )
+        : await localSafety?.createSession(
+            mode: hikingMode,
+            name: sessionName,
+            groupId: groupId,
+          );
     _startedAt = DateTime.now();
     _session = HikingSession(
       id: _localSessionId ?? '',
@@ -233,9 +262,21 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
       gpsActive = false;
     }
 
+    if (hikingMode == HikingMode.solo) {
+      await refreshSoloProgress();
+    }
     if (hikingMode == HikingMode.group) {
       await _startGroupBle();
     }
+    notifyListeners();
+  }
+
+  /// Muat ulang progress checkpoint dari DB (untuk sesi solo aktif).
+  Future<void> refreshSoloProgress() async {
+    final id = _localSessionId;
+    final repo = localSafety;
+    if (mode != HikingMode.solo || id == null || repo == null) return;
+    _soloProgress = await repo.getSoloProgress(id);
     notifyListeners();
   }
 
@@ -256,12 +297,13 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
         _pendingDisconnectAlert = true;
         _alertShownForOutOfRange = false;
       },
-      onSessionFinishedByHost: () {
+      onSessionFinishedByHost: () async {
         _sessionEndedByHost = true;
-        unawaited(finishSession());
+        await finishSession();
+        notifyListeners();
       },
-      onSosReceived: (memberName) {
-        _remoteSosMemberName = memberName;
+      onSosReceived: (alert) {
+        _remoteSos = alert;
         notifyListeners();
       },
     );
@@ -271,6 +313,7 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
       members: _members,
       sessionId: _localSessionId!,
       localUserId: userId,
+      groupId: groupId,
     );
   }
 
@@ -281,12 +324,19 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     final repo = memberRepository;
     final id = groupId;
     if (repo == null || id == null || id.isEmpty) return;
-    await repo.updateLocation(
-      id,
-      latitude: point.latitude,
-      longitude: point.longitude,
-      recordedAt: point.timestamp,
-    );
+    try {
+      await repo
+          .updateLocation(
+            id,
+            latitude: point.latitude,
+            longitude: point.longitude,
+            recordedAt: point.timestamp,
+          )
+          .timeout(const Duration(seconds: 8));
+    } catch (e) {
+      // Best-effort: offline → take short path; sync outbox tetap fallback.
+      debugPrint('[group] remote location report failed: $e');
+    }
   }
 
   Future<void> restoreActiveSession() async {
@@ -342,6 +392,8 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
 
     if (sessionMode == HikingMode.group) {
       await _startGroupBle();
+    } else {
+      await refreshSoloProgress();
     }
     notifyListeners();
   }
@@ -416,6 +468,30 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     if (saved == null) return;
     final id = '${saved['id'] ?? ''}';
     if (id.isEmpty) return;
+
+    final repo = memberRepository;
+    if (repo != null) {
+      try {
+        final group = await repo.getGroup(id);
+        if (group['session_status'] == 'completed') {
+          await s.remove(StorageKeys.activeGroup);
+          return;
+        }
+      } catch (error) {
+        // 403/404 = membership sudah berakhir (leave/group dihapus/host
+        // menandai session selesai). Jangan restore grup ini sebagai ACTIVE.
+        final text = error.toString();
+        if (text.contains('403') ||
+            text.contains('404') ||
+            text.contains('statusCode: 403') ||
+            text.contains('statusCode: 404')) {
+          await s.remove(StorageKeys.activeGroup);
+          return;
+        }
+        // Offline/network error: pertahankan restore dari cache (best-effort).
+      }
+    }
+
     groupId = id;
     groupCode = '${saved['code'] ?? ''}';
     groupName = '${saved['name'] ?? ''}';
@@ -491,6 +567,9 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> triggerSos() async {
+    // Guard: sekali tombol ditekan => SATU event SOS aktif. Pengulangan tanpa
+    // reset (misal dari BLE echo / double-tap) tidak membuat event baru.
+    if (sosActive) return;
     sosActive = true;
     final point = gps.current;
     if (point == null) {
@@ -500,7 +579,12 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
       );
     }
     if (point != null) {
-      await ble.broadcastSos(lat: point.latitude, lng: point.longitude);
+      final userId = int.tryParse(localUserId ?? '') ?? 0;
+      await ble.broadcastSos(
+        lat: point.latitude,
+        lng: point.longitude,
+        userId: userId,
+      );
     }
     notifications.showLocal(
       title: 'SOS LOCAL ACTIVE',
@@ -556,12 +640,73 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
       sosActive: sosActive,
     );
     _localSessionId = null;
+    _startedAt = null;
+    _members = const [];
+    _soloProgress = null;
+    sosActive = false;
+    _pendingDisconnectAlert = false;
+    _alertShownForOutOfRange = false;
+    _remoteSos = null;
     if (mode == HikingMode.group) {
-      // Completing the group locally must also un-pin the active group
-      // identity, otherwise the same completed group would be restored as
-      // ACTIVE on the next app start.
+      await clearActiveGroup();
+      _groupBle?.dispose();
+      _groupBle = null;
+    }
+    mode = HikingMode.solo;
+    notifyListeners();
+  }
+
+  /// Member memilih "Keluar dari Grup" secara sukarela. Berbeda dengan
+  /// finishSession (host menyelesaikan pendakian): user berhenti menjadi
+  /// active member, BLE/GPS session dihentikan, dan status lokal dibersihkan
+  /// sehingga tidak direstore sebagai ACTIVE pada restart, namun riwayat
+  /// sesi dipertahankan.
+  Future<void> leaveGroup() async {
+    if (mode != HikingMode.group) return;
+    final id = _localSessionId;
+    final groupIdBefore = groupId;
+    final status = overallStatus;
+
+    // Broadcast "disconnect" agar peer lain segera menandai device ini
+    // sebagai tidak lagi terdeteksi (best-effort, tidak memblokir leave).
+    try {
+      final deviceId = await _bleService?.localDeviceId ?? '';
+      if (deviceId.isNotEmpty) {
+        final payload = BleMessageCodec.disconnect(
+          deviceId: deviceId,
+          timestamp: DateTime.now(),
+        );
+        await _bleService?.broadcastMessage(payload);
+      }
+    } catch (_) {}
+
+    await gps.stop();
+    await _groupBle?.stop();
+    await ble.stopHost();
+    if (id != null) {
+      await localSafety?.finishSession(
+        id,
+        endedAt: DateTime.now(),
+        safetyStatus: status,
+        sosActive: sosActive,
+      );
+    }
+    _localSessionId = null;
+    _startedAt = null;
+    _members = const [];
+    _soloProgress = null;
+    sosActive = false;
+    _pendingDisconnectAlert = false;
+    _alertShownForOutOfRange = false;
+    _sessionEndedByHost = false;
+    _remoteSos = null;
+
+    if (groupIdBefore != null) {
       await clearActiveGroup();
     }
+    _groupBle?.dispose();
+    _groupBle = null;
+    mode = HikingMode.solo;
     notifyListeners();
   }
 
@@ -591,6 +736,9 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void resetSos() {
+    if (sosActive) {
+      _recordSafetyEvent('sos_resolved', 'resolved');
+    }
     sosActive = false;
     notifyListeners();
   }

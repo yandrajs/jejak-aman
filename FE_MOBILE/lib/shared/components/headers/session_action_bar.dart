@@ -8,12 +8,13 @@ import '../../../core/routing/route_names.dart';
 
 /// Session action bar: Saya Aman + SOS (solo/group dashboards).
 class SessionActionBar extends StatelessWidget {
-  const SessionActionBar({
-    super.key,
-    this.onSayaAman,
-  });
+  const SessionActionBar({super.key, this.onSayaAman, this.onSos});
 
   final VoidCallback? onSayaAman;
+
+  /// Ketika disediakan, tombol SOS memanggil callback ini (mis. dialog
+  /// konfirmasi). Default: buka halaman SOS.
+  final VoidCallback? onSos;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,8 @@ class SessionActionBar extends StatelessWidget {
                 color: AppColors.secondary,
                 icon: Icons.check_circle,
                 label: 'Saya Aman',
-                onTap: onSayaAman ??
+                onTap:
+                    onSayaAman ??
                     () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -54,7 +56,7 @@ class SessionActionBar extends StatelessWidget {
                 color: AppColors.error,
                 icon: Icons.emergency_share,
                 label: 'SOS',
-                onTap: () => context.push(RouteNames.sos),
+                onTap: onSos ?? () => context.push(RouteNames.sos),
               ),
             ),
           ],

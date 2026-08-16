@@ -51,6 +51,7 @@ class MobileSyncController extends Controller
                 if ($session && $session->group_id) {
                     GroupMember::where('group_id', $session->group_id)
                         ->where('user_id', $request->user()->id)
+                        ->where('status', 'active')
                         ->update([
                             'last_latitude' => $row['latitude'],
                             'last_longitude' => $row['longitude'],

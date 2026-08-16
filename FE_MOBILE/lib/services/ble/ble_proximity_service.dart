@@ -17,14 +17,21 @@ abstract class BleProximityService extends ChangeNotifier {
   Future<void> startHost();
   Future<void> stopHost();
   Future<void> scanForMembers();
-  Future<void> broadcastSos({required double lat, required double lng});
+  Future<void> broadcastSos({
+    required double lat,
+    required double lng,
+    required int userId,
+  });
   void simulateMemberStatus(String memberId, SafetyStatus status);
 
   static BleProximityService create({real.BleService? realBle}) {
     if (AppEnvironment.mockMode) {
       return MockBleService();
     }
-    return RealBleService(realBle ?? real.BleService()..init());
+    return RealBleService(
+      realBle ?? real.BleService()
+        ..init(),
+    );
   }
 }
 
@@ -82,7 +89,11 @@ class MockBleService extends BleProximityService {
   }
 
   @override
-  Future<void> broadcastSos({required double lat, required double lng}) async {
+  Future<void> broadcastSos({
+    required double lat,
+    required double lng,
+    required int userId,
+  }) async {
     final payload = 'SOS:${DateTime.now().toIso8601String()}';
     _sos.add(payload);
     _logs.add('SOS lokal disiarkan via Safety Connection (mock)');
@@ -125,7 +136,8 @@ class RealBleService extends BleProximityService {
         real.BleConnectionStatus.idle => BleConnectionUiStatus.idle,
         real.BleConnectionStatus.searching => BleConnectionUiStatus.searching,
         real.BleConnectionStatus.connected => BleConnectionUiStatus.connected,
-        real.BleConnectionStatus.disconnected => BleConnectionUiStatus.disconnected,
+        real.BleConnectionStatus.disconnected =>
+          BleConnectionUiStatus.disconnected,
         real.BleConnectionStatus.hostActive => BleConnectionUiStatus.hostActive,
         real.BleConnectionStatus.error => BleConnectionUiStatus.error,
       };
@@ -161,8 +173,11 @@ class RealBleService extends BleProximityService {
   Future<void> scanForMembers() => _ble.scanDevices();
 
   @override
-  Future<void> broadcastSos({required double lat, required double lng}) =>
-      _ble.broadcastSos(lat: lat, lng: lng);
+  Future<void> broadcastSos({
+    required double lat,
+    required double lng,
+    required int userId,
+  }) => _ble.broadcastSos(lat: lat, lng: lng, userId: userId);
 
   @override
   void simulateMemberStatus(String memberId, SafetyStatus status) {

@@ -61,7 +61,11 @@ class _SafetyCheckScreenState extends State<SafetyCheckScreen> {
                   color: Color(0xFFFFEDD5),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.warning_amber_rounded, size: 48, color: AppColors.warning),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 48,
+                  color: AppColors.warning,
+                ),
               ),
               const SizedBox(height: 24),
               const Text(
@@ -73,7 +77,10 @@ class _SafetyCheckScreenState extends State<SafetyCheckScreen> {
               const Text(
                 'Tidak ada pergerakan terdeteksi. Konfirmasi statusmu sebelum timer habis.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 16),
+                style: TextStyle(
+                  color: AppColors.onSurfaceVariant,
+                  fontSize: 16,
+                ),
               ),
               const Spacer(),
               Text(
@@ -90,7 +97,9 @@ class _SafetyCheckScreenState extends State<SafetyCheckScreen> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.secondary),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                  ),
                   onPressed: () {
                     context.read<SafetyMonitorService>().setMovement(true);
                     context.pop();
@@ -103,7 +112,9 @@ class _SafetyCheckScreenState extends State<SafetyCheckScreen> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.error,
+                  ),
                   onPressed: () => context.push(RouteNames.sos),
                   child: const Text('Butuh Bantuan / SOS'),
                 ),

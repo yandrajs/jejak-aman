@@ -14,6 +14,14 @@ class SyncCoordinator {
       if (results.any((value) => value != ConnectivityResult.none)) _trySync();
     });
   }
-  Future<void> _trySync() async { try { await _queue.sync(); } catch (_) { /* Outbox remains for retry. */ } }
+
+  Future<void> _trySync() async {
+    try {
+      await _queue.sync();
+    } catch (_) {
+      /* Outbox remains for retry. */
+    }
+  }
+
   Future<void> dispose() async => _subscription?.cancel();
 }

@@ -1,10 +1,13 @@
 /// Group Mode timing and BLE configuration.
 abstract final class GroupModeConfig {
   /// Grace period before a member is marked TIDAK AMAN after last BLE sighting.
+  /// BLE packet loss / scan gaps under this duration are considered normal;
+  /// only when `currentTime - lastSeenAt >= connectionTimeout` is a member
+  /// treated as lost. Default 60s; overridable at build time for testing.
   static Duration get connectionTimeout {
     const seconds = int.fromEnvironment(
       'GROUP_CONNECTION_TIMEOUT_SECONDS',
-      defaultValue: 45,
+      defaultValue: 60,
     );
     return Duration(seconds: seconds);
   }

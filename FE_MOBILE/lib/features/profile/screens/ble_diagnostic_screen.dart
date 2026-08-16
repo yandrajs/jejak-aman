@@ -54,7 +54,8 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                 return Card(
                   child: ListTile(
                     leading: Icon(
-                      status.name.contains('connected') || status.name.contains('host')
+                      status.name.contains('connected') ||
+                              status.name.contains('host')
                           ? Icons.bluetooth_connected
                           : Icons.bluetooth,
                     ),
@@ -92,7 +93,10 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text('Anggota / Perangkat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Anggota / Perangkat',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             Expanded(
               flex: 2,
@@ -102,7 +106,9 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                 builder: (context, snapshot) {
                   final devices = snapshot.data ?? [];
                   if (devices.isEmpty) {
-                    return const Center(child: Text('Belum ada anggota terdeteksi'));
+                    return const Center(
+                      child: Text('Belum ada anggota terdeteksi'),
+                    );
                   }
                   return ListView.builder(
                     itemCount: devices.length,
@@ -114,8 +120,12 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                       return Card(
                         child: ListTile(
                           leading: const Icon(Icons.bluetooth),
-                          title: Text(name.isEmpty ? 'Unknown BLE Device' : name),
-                          subtitle: Text('${result.device.remoteId}\nRSSI: ${result.rssi}'),
+                          title: Text(
+                            name.isEmpty ? 'Unknown BLE Device' : name,
+                          ),
+                          subtitle: Text(
+                            '${result.device.remoteId}\nRSSI: ${result.rssi}',
+                          ),
                           trailing: ElevatedButton(
                             onPressed: () => ble.connectToDevice(result.device),
                             child: const Text('CONNECT'),
@@ -139,7 +149,8 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () => ble.sendMessage(_messageController.text.trim()),
+                    onPressed: () =>
+                        ble.sendMessage(_messageController.text.trim()),
                     icon: const Icon(Icons.send),
                     label: const Text('SEND'),
                   ),
@@ -166,7 +177,10 @@ class _BleDiagnosticScreenState extends State<BleDiagnosticScreen> {
                   itemCount: _logs.length,
                   itemBuilder: (_, i) => Text(
                     _logs[i],
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ),

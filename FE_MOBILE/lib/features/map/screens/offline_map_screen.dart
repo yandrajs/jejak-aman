@@ -33,7 +33,10 @@ class _OfflineMapScreenState extends State<OfflineMapScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(showBack: true, centerTitle: 'Peta Offline'),
+      appBar: const JejakAmanStatusBar(
+        showBack: true,
+        centerTitle: 'Peta Offline',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
         children: [
@@ -71,9 +74,18 @@ class _OfflineMapScreenState extends State<OfflineMapScreen> {
                 const Row(
                   children: [
                     Expanded(
-                      child: Text('Penyimpanan Tersedia', style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Penyimpanan Tersedia',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
-                    Text('1.2 GB / 16 GB', style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w600)),
+                    Text(
+                      '1.2 GB / 16 GB',
+                      style: TextStyle(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -91,14 +103,20 @@ class _OfflineMapScreenState extends State<OfflineMapScreen> {
                   children: [
                     _Legend(color: AppColors.primary, label: 'Sistem'),
                     SizedBox(width: 16),
-                    _Legend(color: AppColors.secondaryContainer, label: 'Peta (340 MB)'),
+                    _Legend(
+                      color: AppColors.secondaryContainer,
+                      label: 'Peta (340 MB)',
+                    ),
                   ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Cari Peta', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+          const Text(
+            'Cari Peta',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -129,7 +147,10 @@ class _OfflineMapScreenState extends State<OfflineMapScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          const Text('Peta Tersimpan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+          const Text(
+            'Peta Tersimpan',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 12),
           if (maps.isEmpty)
             const Padding(
@@ -148,17 +169,29 @@ class _OfflineMapScreenState extends State<OfflineMapScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 120, child: DemoMapPreview(showSafeBadge: false)),
+                    const SizedBox(
+                      height: 120,
+                      child: DemoMapPreview(showSafeBadge: false),
+                    ),
                     Padding(
                       padding: const EdgeInsets.all(14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                          Text(
+                            m.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             '${m.sizeLabel} · Offline · ${m.downloaded ? "Tersimpan" : "Belum diunduh"}',
-                            style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13),
+                            style: const TextStyle(
+                              color: AppColors.onSurfaceVariant,
+                              fontSize: 13,
+                            ),
                           ),
                           if (m.progress != null) ...[
                             const SizedBox(height: 8),
@@ -191,9 +224,19 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }

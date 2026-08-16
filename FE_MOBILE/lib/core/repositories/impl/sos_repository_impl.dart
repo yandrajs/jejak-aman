@@ -21,8 +21,13 @@ class SosRepositoryImpl implements SosRepository {
 
   @override
   Future<List<SosAlertModel>> getActiveAlerts() async {
-    final response = await _api.get(ApiEndpoints.sos, queryParameters: {'status': 'active'});
+    final response = await _api.get(
+      ApiEndpoints.sos,
+      queryParameters: {'status': 'active'},
+    );
     final list = response.data as List<dynamic>;
-    return list.map((e) => SosAlertModel.fromJson(e as Map<String, dynamic>)).toList();
+    return list
+        .map((e) => SosAlertModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }

@@ -35,7 +35,11 @@ class GroupAlertScreen extends StatelessWidget {
                   color: AppColors.error.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.notifications_active, size: 40, color: AppColors.error),
+                child: const Icon(
+                  Icons.notifications_active,
+                  size: 40,
+                  color: AppColors.error,
+                ),
               ),
               const SizedBox(height: 16),
               const Text(

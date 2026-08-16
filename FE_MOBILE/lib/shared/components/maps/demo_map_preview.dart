@@ -55,7 +55,10 @@ class DemoMapPreview extends StatelessWidget {
               child: Center(
                 child: Container(
                   margin: const EdgeInsets.only(top: 28),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.secondaryContainer,
                     borderRadius: AppRadius.pill,
@@ -64,7 +67,10 @@ class DemoMapPreview extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.check_circle, color: AppColors.onSecondaryContainer),
+                      const Icon(
+                        Icons.check_circle,
+                        color: AppColors.onSecondaryContainer,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         safetyLabel,
@@ -155,9 +161,12 @@ class _TopoMapPainter extends CustomPainter {
     final pin = Paint()..color = AppColors.onSurface;
     if (track.isNotEmpty) {
       canvas.drawCircle(Offset(size.width * 0.7, size.height * 0.3), 7, pin);
-      canvas.drawCircle(Offset(size.width * 0.7, size.height * 0.3), 3.5, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        Offset(size.width * 0.7, size.height * 0.3),
+        3.5,
+        Paint()..color = Colors.white,
+      );
     }
-
   }
 
   @override

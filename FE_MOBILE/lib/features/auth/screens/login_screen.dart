@@ -137,7 +137,10 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Password', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Password',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _passCtrl,
@@ -187,7 +190,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.pill),
                 ),
-                onPressed: loading ? null : () => context.push(RouteNames.register),
+                onPressed: loading
+                    ? null
+                    : () => context.push(RouteNames.register),
                 child: const Text('Daftar'),
               ),
             ),

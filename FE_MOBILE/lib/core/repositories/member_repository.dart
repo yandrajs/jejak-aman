@@ -13,6 +13,7 @@ abstract class MemberRepository {
   Future<Map<String, dynamic>> getGroup(String id);
   Future<Map<String, dynamic>> startGroupSession(String id);
   Future<Map<String, dynamic>> finishGroupSession(String id);
+  Future<void> leaveGroup(String id);
   Future<void> updateLocation(
     String groupId, {
     required double latitude,

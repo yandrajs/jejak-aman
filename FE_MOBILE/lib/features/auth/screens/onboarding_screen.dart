@@ -22,17 +22,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pages = [
     (
       title: 'Pendakian Lebih Aman',
-      body: 'Pantau kondisi keselamatan selama perjalanan, bahkan tanpa sinyal internet.',
+      body:
+          'Pantau kondisi keselamatan selama perjalanan, bahkan tanpa sinyal internet.',
       icon: Icons.hiking,
     ),
     (
       title: 'Solo atau Bersama',
-      body: 'Mode Solo untuk pendaki mandiri, Group Mode untuk memastikan anggota tidak terpisah.',
+      body:
+          'Mode Solo untuk pendaki mandiri, Group Mode untuk memastikan anggota tidak terpisah.',
       icon: Icons.groups_outlined,
     ),
     (
       title: 'Offline Safety',
-      body: 'GPS, peta lokal, notifikasi lokal, dan SOS tersimpan di perangkat Anda.',
+      body:
+          'GPS, peta lokal, notifikasi lokal, dan SOS tersimpan di perangkat Anda.',
       icon: Icons.cloud_off_outlined,
     ),
   ];
@@ -74,18 +77,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             width: double.infinity,
                             decoration: BoxDecoration(
                               color: AppColors.surfaceContainerLow,
-                              borderRadius: BorderRadius.circular(AppRadius.xxl),
-                              border: Border.all(color: AppColors.outlineVariant),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.xxl,
+                              ),
+                              border: Border.all(
+                                color: AppColors.outlineVariant,
+                              ),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(p.icon, size: 96, color: AppColors.primaryContainer),
+                                Icon(
+                                  p.icon,
+                                  size: 96,
+                                  color: AppColors.primaryContainer,
+                                ),
                                 const SizedBox(height: 16),
                                 Text(
                                   'JejakAman',
                                   style: TextStyle(
-                                    color: AppColors.secondary.withValues(alpha: 0.7),
+                                    color: AppColors.secondary.withValues(
+                                      alpha: 0.7,
+                                    ),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -105,7 +118,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+                border: Border(
+                  top: BorderSide(color: AppColors.outlineVariant),
+                ),
               ),
               child: Column(
                 children: [
@@ -139,7 +154,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: i == _index ? 24 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: i == _index ? AppColors.secondary : AppColors.outlineVariant,
+                          color: i == _index
+                              ? AppColors.secondary
+                              : AppColors.outlineVariant,
                           borderRadius: BorderRadius.circular(999),
                         ),
                       ),
@@ -160,13 +177,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           _finish();
                         }
                       },
-                      child: Text(_index < _pages.length - 1 ? 'Lanjut' : 'Mulai'),
+                      child: Text(
+                        _index < _pages.length - 1 ? 'Lanjut' : 'Mulai',
+                      ),
                     ),
                   ),
-                  TextButton(
-                    onPressed: _finish,
-                    child: const Text('Lewati'),
-                  ),
+                  TextButton(onPressed: _finish, child: const Text('Lewati')),
                 ],
               ),
             ),

@@ -16,7 +16,8 @@ class GroupController extends Controller
 {
     public function index(Request $request)
     {
-        $groups = Group::query()->whereHas('members', fn ($q) => $q->where('user_id', $request->user()->id))
+        $groups = Group::query()->whereHas('members', fn ($q) => $q->active()->where('user_id', $request->user()->id))
+            ->with(['members' => fn ($q) => $q->active()])
             ->with('members.user')->latest()->get();
         return ApiResponse::success('Daftar kelompok berhasil diambil.', $groups);
     }
@@ -58,27 +59,27 @@ class GroupController extends Controller
             return ApiResponse::error('Kode kelompok tidak ditemukan.', 404);
         }
 
-        if ($group->members()->where('user_id', $request->user()->id)->exists()) {
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
+        if ($membership) {
             return ApiResponse::error('Anda sudah menjadi anggota kelompok ini.', 409);
         }
 
-        if ($group->members()->count() >= $group->member_limit) {
+        if ($group->members()->active()->count() >= $group->member_limit) {
             return ApiResponse::error('Kapasitas kelompok sudah penuh.', 409);
         }
 
-        GroupMember::create([
-            'group_id' => $group->id,
-            'user_id' => $request->user()->id,
-            'role' => 'member',
-        ]);
+        GroupMember::updateOrCreate(
+            ['group_id' => $group->id, 'user_id' => $request->user()->id],
+            ['role' => 'member', 'status' => 'active'],
+        );
 
-        return ApiResponse::success('Berhasil bergabung ke kelompok.', $this->loadGroupState($group));
+        return ApiResponse::success('Berhasil bergabung ke kelompok.', $this->loadGroupState($group->fresh()));
     }
 
     public function show(Request $request, Group $group)
     {
         $allowed = $request->user()->role === 'admin'
-            || $group->members()->where('user_id', $request->user()->id)->exists();
+            || $group->members()->active()->where('user_id', $request->user()->id)->exists();
 
         if (!$allowed) return ApiResponse::error('Anda tidak memiliki akses ke kelompok ini.', 403);
 
@@ -86,7 +87,7 @@ class GroupController extends Controller
     }
     public function startSession(Request $request, Group $group)
     {
-        $membership = $group->members()->where('user_id', $request->user()->id)->first();
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
         if (!$membership) return ApiResponse::error('Anda bukan anggota kelompok ini.', 403);
         if ($membership->role !== 'leader') return ApiResponse::error('Hanya host kelompok yang dapat memulai pendakian.', 403);
         if ($group->session_status === 'active') return ApiResponse::success('Pendakian kelompok sudah aktif.', $this->loadGroupState($group));
@@ -95,7 +96,7 @@ class GroupController extends Controller
     }
     public function finishSession(Request $request, Group $group)
     {
-        $membership = $group->members()->where('user_id', $request->user()->id)->first();
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
         if (!$membership) return ApiResponse::error('Anda bukan anggota kelompok ini.', 403);
         if ($membership->role !== 'leader') return ApiResponse::error('Hanya host kelompok yang dapat menyelesaikan pendakian.', 403);
         $group->update(['session_status' => 'completed', 'session_ended_at' => now()]);
@@ -104,7 +105,7 @@ class GroupController extends Controller
 
     public function updateLocation(Request $request, Group $group)
     {
-        $membership = $group->members()->where('user_id', $request->user()->id)->first();
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
         if (!$membership) return ApiResponse::error('Anda bukan anggota kelompok ini.', 403);
 
         $data = $request->validate([
@@ -132,7 +133,7 @@ class GroupController extends Controller
     {
         $group->load([
             'members' => function ($q) {
-                $q->select('id', 'group_id', 'user_id', 'role', 'last_latitude', 'last_longitude', 'last_location_at', 'created_at', 'updated_at');
+                $q->active()->select('id', 'group_id', 'user_id', 'role', 'status', 'last_latitude', 'last_longitude', 'last_location_at', 'created_at', 'updated_at');
             },
             'members.user',
         ]);
@@ -146,10 +147,10 @@ class GroupController extends Controller
 
     public function leave(Request $request, Group $group)
     {
-        $membership = $group->members()->where('user_id', $request->user()->id)->first();
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
         if (!$membership) return ApiResponse::error('Anda bukan anggota kelompok ini.', 404);
         if ($membership->role === 'leader') return ApiResponse::error('Ketua kelompok tidak dapat keluar sebelum menunjuk pengganti.', 409);
-        $membership->delete();
+        $membership->update(['status' => 'left']);
         return ApiResponse::success('Berhasil keluar dari kelompok.');
     }
 }

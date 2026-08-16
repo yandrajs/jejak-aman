@@ -21,7 +21,8 @@ abstract class GpsService extends ChangeNotifier {
   void setActive(bool value);
   Future<GpsPoint?> fetchCurrentPoint();
 
-  static GpsService create() => AppEnvironment.mockMode ? MockGpsService() : RealGpsService();
+  static GpsService create() =>
+      AppEnvironment.mockMode ? MockGpsService() : RealGpsService();
 }
 
 class RealGpsService extends GpsService {
@@ -32,24 +33,51 @@ class RealGpsService extends GpsService {
   double _distanceMeters = 0;
   bool _active = false;
 
-  @override GpsPoint? get current => _current;
-  @override List<GpsPoint> get track => List.unmodifiable(_track);
-  @override bool get isActive => _active;
-  @override double get distanceKm => _distanceMeters / 1000;
-  @override double get speedKmh => (_current?.speedKmh ?? 0).clamp(0, 200);
-  @override double get altitudeM => _current?.altitude ?? 0;
-  @override Duration get duration => _startedAt == null ? Duration.zero : DateTime.now().difference(_startedAt!);
+  @override
+  GpsPoint? get current => _current;
+  @override
+  List<GpsPoint> get track => List.unmodifiable(_track);
+  @override
+  bool get isActive => _active;
+  @override
+  double get distanceKm => _distanceMeters / 1000;
+  @override
+  double get speedKmh => (_current?.speedKmh ?? 0).clamp(0, 200);
+  @override
+  double get altitudeM => _current?.altitude ?? 0;
+  @override
+  Duration get duration => _startedAt == null
+      ? Duration.zero
+      : DateTime.now().difference(_startedAt!);
 
-  @override Future<void> start() async {
-    if (!await Geolocator.isLocationServiceEnabled()) throw StateError('Layanan lokasi tidak aktif.');
+  @override
+  Future<void> start() async {
+    if (!await Geolocator.isLocationServiceEnabled())
+      throw StateError('Layanan lokasi tidak aktif.');
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) throw StateError('Izin lokasi diperlukan untuk merekam pendakian.');
-    _startedAt ??= DateTime.now(); _active = true;
+    if (permission == LocationPermission.denied)
+      permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever)
+      throw StateError('Izin lokasi diperlukan untuk merekam pendakian.');
+    _startedAt ??= DateTime.now();
+    _active = true;
     await _subscription?.cancel();
     final initial = await _readCurrentPosition();
     if (initial != null) _applyPosition(initial, recordDistance: false);
-    _subscription = Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen(_onPosition, onError: (_) { _active = false; notifyListeners(); });
+    _subscription =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 5,
+          ),
+        ).listen(
+          _onPosition,
+          onError: (_) {
+            _active = false;
+            notifyListeners();
+          },
+        );
     notifyListeners();
   }
 
@@ -57,8 +85,11 @@ class RealGpsService extends GpsService {
   Future<GpsPoint?> fetchCurrentPoint() async {
     if (!await Geolocator.isLocationServiceEnabled()) return null;
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) return null;
+    if (permission == LocationPermission.denied)
+      permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever)
+      return null;
     final position = await _readCurrentPosition();
     if (position == null) return null;
     final point = _pointFromPosition(position);
@@ -69,7 +100,9 @@ class RealGpsService extends GpsService {
   Future<Position?> _readCurrentPosition() async {
     try {
       return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       ).timeout(const Duration(seconds: 15));
     } catch (_) {
       return null;
@@ -77,13 +110,13 @@ class RealGpsService extends GpsService {
   }
 
   GpsPoint _pointFromPosition(Position position) => GpsPoint(
-        latitude: position.latitude,
-        longitude: position.longitude,
-        altitude: position.altitude,
-        accuracy: position.accuracy,
-        speedKmh: position.speed < 0 ? 0 : position.speed * 3.6,
-        timestamp: position.timestamp,
-      );
+    latitude: position.latitude,
+    longitude: position.longitude,
+    altitude: position.altitude,
+    accuracy: position.accuracy,
+    speedKmh: position.speed < 0 ? 0 : position.speed * 3.6,
+    timestamp: position.timestamp,
+  );
 
   void _applyPosition(Position position, {required bool recordDistance}) {
     if (!_active && _current == null) {
@@ -113,9 +146,29 @@ class RealGpsService extends GpsService {
     _applyPosition(position, recordDistance: _current != null);
   }
 
-  @override Future<void> stop() async { _active = false; await _subscription?.cancel(); _subscription = null; notifyListeners(); }
-  @override void setActive(bool value) { _active = value; notifyListeners(); }
-  @override void dispose() { _subscription?.cancel(); super.dispose(); }
+  @override
+  Future<void> stop() async {
+    _active = false;
+    await _subscription?.cancel();
+    _subscription = null;
+    _track.clear();
+    _current = null;
+    _startedAt = null;
+    _distanceMeters = 0;
+    notifyListeners();
+  }
+
+  @override
+  void setActive(bool value) {
+    _active = value;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
 }
 
 class MockGpsService extends GpsService {

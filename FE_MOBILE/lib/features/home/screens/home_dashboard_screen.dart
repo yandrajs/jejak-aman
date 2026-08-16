@@ -22,7 +22,7 @@ class HomeDashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(),
+      appBar: const JejakAmanStatusBar(centerTitle: 'Beranda'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.marginMobile,
@@ -67,7 +67,10 @@ class HomeDashboardScreen extends StatelessWidget {
                   SizedBox(height: 8),
                   Text(
                     'Aktifkan pelacakan rute & SOS',
-                    style: TextStyle(color: AppColors.primaryFixedDim, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.primaryFixedDim,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -240,7 +243,10 @@ class _QuickTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
             ),
           ],

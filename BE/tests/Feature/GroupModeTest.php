@@ -349,4 +349,137 @@ class GroupModeTest extends TestCase
         $ids = collect($index->json('data'))->pluck('id')->all();
         $this->assertNotContains($createA['id'], $ids);
     }
+
+    public function test_member_can_leave_group(): void
+    {
+        $leader = User::factory()->create();
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'Leavable Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $member = User::factory()->create();
+        Sanctum::actingAs($member);
+        $this->postJson('/api/v1/groups/join', ['code' => $create['code']])->assertOk();
+
+        $leave = $this->deleteJson("/api/v1/groups/{$create['id']}/leave");
+        $leave->assertOk();
+        $this->assertTrue($leave->json('success'));
+        $this->assertDatabaseHas('group_members', [
+            'group_id' => $create['id'],
+            'user_id' => $member->id,
+            'status' => 'left',
+        ]);
+    }
+
+    public function test_member_who_left_is_not_active_member_anymore(): void
+    {
+        $leader = User::factory()->create();
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'Post Leave Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $member = User::factory()->create();
+        Sanctum::actingAs($member);
+        $this->postJson('/api/v1/groups/join', ['code' => $create['code']])->assertOk();
+        $this->deleteJson("/api/v1/groups/{$create['id']}/leave")->assertOk();
+
+        // Member who left can no longer fetch the group (403).
+        $show = $this->getJson("/api/v1/groups/{$create['id']}");
+        $show->assertStatus(403);
+
+        // Member who left cannot upload location anymore (403).
+        $upload = $this->postJson("/api/v1/groups/{$create['id']}/locations", [
+            'latitude' => -6.0,
+            'longitude' => 106.0,
+        ]);
+        $upload->assertStatus(403);
+
+        // Leader sees only ACTIVE members: the departed member must not appear.
+        Sanctum::actingAs($leader);
+        $view = $this->getJson("/api/v1/groups/{$create['id']}")->assertOk();
+        $members = collect($view->json('data.members'));
+        $this->assertFalse($members->pluck('user.id')->contains($member->id));
+    }
+
+    public function test_member_can_rejoin_group_after_leave(): void
+    {
+        $leader = User::factory()->create();
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'Rejoin Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $member = User::factory()->create();
+        Sanctum::actingAs($member);
+        $this->postJson('/api/v1/groups/join', ['code' => $create['code']])->assertOk();
+        $this->deleteJson("/api/v1/groups/{$create['id']}/leave")->assertOk();
+
+        // Re-join with the same code must succeed and reactivate membership.
+        $rejoin = $this->postJson('/api/v1/groups/join', ['code' => $create['code']]);
+        $rejoin->assertOk();
+        $this->assertDatabaseHas('group_members', [
+            'group_id' => $create['id'],
+            'user_id' => $member->id,
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_leader_cannot_leave_group(): void
+    {
+        $leader = User::factory()->create();
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'Leader Stays Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $leave = $this->deleteJson("/api/v1/groups/{$create['id']}/leave");
+        $leave->assertStatus(409);
+        $this->assertDatabaseHas('group_members', [
+            'group_id' => $create['id'],
+            'user_id' => $leader->id,
+            'role' => 'leader',
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_left_member_not_in_group_list(): void
+    {
+        $leader = User::factory()->create();
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'Left List Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $member = User::factory()->create();
+        Sanctum::actingAs($member);
+        $this->postJson('/api/v1/groups/join', ['code' => $create['code']])->assertOk();
+        $this->deleteJson("/api/v1/groups/{$create['id']}/leave")->assertOk();
+
+        // The member's group index must not contain the left group anymore.
+        $index = $this->getJson('/api/v1/groups')->assertOk();
+        $ids = collect($index->json('data'))->pluck('id')->all();
+        $this->assertNotContains($create['id'], $ids);
+    }
 }

@@ -37,16 +37,16 @@ class HikingHistoryModel {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'mountain_name': mountainName,
-        'started_at': startedAt.toIso8601String(),
-        'ended_at': endedAt?.toIso8601String(),
-        'distance_km': distanceKm,
-        'elevation_gain': elevationGain,
-        'duration_hours': durationHours,
-        'mode': mode,
-        'status': status,
-      };
+    'id': id,
+    'mountain_name': mountainName,
+    'started_at': startedAt.toIso8601String(),
+    'ended_at': endedAt?.toIso8601String(),
+    'distance_km': distanceKm,
+    'elevation_gain': elevationGain,
+    'duration_hours': durationHours,
+    'mode': mode,
+    'status': status,
+  };
 }
 
 class TripModel {
@@ -71,30 +71,31 @@ class TripModel {
   final DateTime? startedAt;
 
   factory TripModel.fromJson(Map<String, dynamic> json) => TripModel(
-        id: json['id'] as String,
-        mountainId: json['mountain_id'] as String,
-        mountainName: json['mountain_name'] as String,
-        mode: json['mode'] as String,
-        estimatedDurationHours:
-            (json['estimated_duration_hours'] as num?)?.toDouble() ?? 0,
-        emergencyContacts: (json['emergency_contacts'] as List<dynamic>?)
-                ?.map((e) => e as String)
-                .toList() ??
-            [],
-        status: json['status'] as String? ?? 'active',
-        startedAt: json['started_at'] != null
-            ? DateTime.parse(json['started_at'] as String)
-            : null,
-      );
+    id: json['id'] as String,
+    mountainId: json['mountain_id'] as String,
+    mountainName: json['mountain_name'] as String,
+    mode: json['mode'] as String,
+    estimatedDurationHours:
+        (json['estimated_duration_hours'] as num?)?.toDouble() ?? 0,
+    emergencyContacts:
+        (json['emergency_contacts'] as List<dynamic>?)
+            ?.map((e) => e as String)
+            .toList() ??
+        [],
+    status: json['status'] as String? ?? 'active',
+    startedAt: json['started_at'] != null
+        ? DateTime.parse(json['started_at'] as String)
+        : null,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'mountain_id': mountainId,
-        'mountain_name': mountainName,
-        'mode': mode,
-        'estimated_duration_hours': estimatedDurationHours,
-        'emergency_contacts': emergencyContacts,
-        'status': status,
-        'started_at': startedAt?.toIso8601String(),
-      };
+    'id': id,
+    'mountain_id': mountainId,
+    'mountain_name': mountainName,
+    'mode': mode,
+    'estimated_duration_hours': estimatedDurationHours,
+    'emergency_contacts': emergencyContacts,
+    'status': status,
+    'started_at': startedAt?.toIso8601String(),
+  };
 }

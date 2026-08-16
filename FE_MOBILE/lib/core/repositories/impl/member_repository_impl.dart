@@ -98,6 +98,11 @@ class MemberRepositoryImpl implements MemberRepository {
   }
 
   @override
+  Future<void> leaveGroup(String id) async {
+    await _api.delete(ApiEndpoints.leaveGroup(id));
+  }
+
+  @override
   Future<void> updateLocation(
     String groupId, {
     required double latitude,

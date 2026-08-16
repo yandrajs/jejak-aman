@@ -17,6 +17,7 @@ import '../../../services/group/ble_message_codec.dart';
 import '../../../services/safety/safety_monitor_service.dart';
 import '../../../shared/components/headers/session_action_bar.dart';
 import '../widgets/group_map_view.dart';
+import '../widgets/incoming_sos_sheet.dart';
 
 class GroupDashboardScreen extends StatefulWidget {
   const GroupDashboardScreen({super.key});
@@ -35,6 +36,9 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
       _handleAlerts();
       context.read<SafetyMonitorService>().refreshLocalLocationPreview();
     });
+    // Respon LANGSUNG terhadap SESSION_END via BLE (tidak menunggu polling
+    // 8 detik): begitu safety memberitahu session berakhir, keluar dashboard.
+    context.read<SafetyMonitorService>().addListener(_onSafetyChanged);
     _refreshGroup();
     _refreshTimer = Timer.periodic(
       const Duration(seconds: 8),
@@ -42,7 +46,24 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
     );
   }
 
+  void _onSafetyChanged() {
+    if (!mounted) return;
+    if (!context.read<SafetyMonitorService>().consumeSessionEndedByHost()) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pendakian kelompok telah diselesaikan oleh host.'),
+        ),
+      );
+      context.go(RouteNames.history);
+    });
+  }
+
   Future<void> _handleAlerts() async {
+    if (!mounted) return;
     final safety = context.read<SafetyMonitorService>();
     // SESSION_END received via BLE: leave the dashboard immediately.
     if (safety.consumeSessionEndedByHost()) {
@@ -56,30 +77,50 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
       }
       return;
     }
-    // Incoming SOS from a peer: surface the alarm UI.
-    final sosMember = safety.consumeRemoteSos();
-    if (sosMember != null) {
+    // Incoming SOS from a peer: surface the sender's detail (bukan layar SOS
+    // perangkat sendiri). Dashboard tetap konteks utama; sheet bisa ditutup.
+    final sosAlert = safety.consumeRemoteSos();
+    if (sosAlert != null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '$sosMember mengirim sinyal SOS. Periksa kondisi kelompok.',
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-        context.push(RouteNames.sos);
+        await _showIncomingSos(sosAlert);
       }
       return;
     }
-    if (safety.consumePendingDisconnectAlert ||
-        safety.consumeOutOfRangeAlert()) {
+    // Push GroupAlertScreen ONLY when a member is genuinely unsafe right now.
+    // consumePendingDisconnectAlert / consumeOutOfRangeAlert may still be true
+    // after the member recovered (SAFE) — opening the alert would show the
+    // misleading "Tidak ada peringatan aktif saat ini." message.
+    final pendingDisconnect = safety.consumePendingDisconnectAlert;
+    final outOfRange = safety.consumeOutOfRangeAlert();
+    if ((pendingDisconnect || outOfRange) && safety.alertMember != null) {
       if (mounted) context.push(RouteNames.groupAlert);
+    }
+  }
+
+  /// Menampilkan detail member yang mengirim SOS sebagai modal sheet. Tidak
+  /// menavigasi ke layar lain sehingga user selalu bisa kembali ke dashboard.
+  Future<void> _showIncomingSos(IncomingSosAlert alert) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${alert.memberName} mengirim sinyal SOS.'),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ),
+    );
+    final result = await showModalBottomSheet<IncomingSosAlert>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => IncomingSosSheet(alert: alert),
+    );
+    // "Lihat Detail" membawa kembali alert untuk membuka halaman detail member.
+    if (result != null && mounted) {
+      context.push('${RouteNames.memberDetail}/${result.memberId}');
     }
   }
 
   @override
   void dispose() {
+    context.read<SafetyMonitorService>().removeListener(_onSafetyChanged);
     _refreshTimer?.cancel();
     super.dispose();
   }
@@ -112,7 +153,89 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
         .trim();
   }
 
+  /// Keluar dari dashboard TANPA mengakhiri sesi. Session tetap ACTIVE,
+  /// membership dipertahankan. Gunakan `go` ke Home agar tidak ada sisa
+  /// dashboard di stack (menghindari "GoError: There is nothing to pop").
+  void _leaveDashboard(BuildContext context) {
+    context.go(RouteNames.home);
+  }
+
+  /// Dialog konfirmasi keluar dashboard tanpa mengakhiri sesi.
+  Future<void> _confirmLeaveDashboard(BuildContext context) async {
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Pendakian masih berlangsung'),
+        content: const Text(
+          'Kembali tanpa mengakhiri pendakian? Sistem keselamatan tetap berjalan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Tetap Mendaki'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Kembali'),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && context.mounted) {
+      _leaveDashboard(context);
+    }
+  }
+
+  /// Konfirmasi dan eksekusi "Keluar dari Grup" (member). Menandai membership
+  /// selesai di server, menghentikan BLE/GPS/sesi lokal, lalu kembali ke Home.
+  Future<void> _confirmLeaveGroup(
+    BuildContext context,
+    SafetyMonitorService safety,
+  ) async {
+    final groupId = safety.groupId;
+    if (groupId == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari Grup?'),
+        content: const Text(
+          'Anda akan berhenti menjadi anggota aktif. Riwayat pendakian tetap tersimpan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final memberRepo = context.read<MemberRepository>();
+    try {
+      await memberRepo.leaveGroup(groupId).timeout(const Duration(seconds: 10));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal keluar dari grup di server: ${_friendlyFinishError(error)}',
+            ),
+          ),
+        );
+      }
+    }
+    // Selalu bersihkan sesi lokal & kembali ke Home, apa pun hasil server.
+    await safety.leaveGroup();
+    if (mounted) context.go(RouteNames.home);
+  }
+
   Future<void> _refreshGroup() async {
+    if (!mounted) return;
     // Capture all context-dependent references BEFORE any await.
     final safety = context.read<SafetyMonitorService>();
     final id = safety.groupId;
@@ -120,7 +243,13 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
     final ble = context.read<BleService>();
     final memberRepo = context.read<MemberRepository>();
     final localSafetyRepo = context.read<LocalSafetyRepository>();
-    final localUserId = context.read<AuthProvider>().user?.id.toString();
+    // Fallback: saat AuthProvider.user null (offline), gunakan localUserId dari
+    // service yang sudah di-set di main.dart agar identity self tetap dikenali
+    // (mencegah member mem-probe dirinya sendiri saat jaringan mati).
+    final authUserId = context.read<AuthProvider>().user?.id.toString();
+    final localUserId = (authUserId != null && authUserId.isNotEmpty)
+        ? authUserId
+        : safety.localUserId;
 
     try {
       final localDeviceId = await ble.localDeviceId;
@@ -132,6 +261,7 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
       unawaited(
         memberRepo
             .registerDevice(localDeviceId)
+            .timeout(const Duration(seconds: 8))
             .then<void>(
               (_) {},
               onError: (Object e, StackTrace s) {
@@ -140,7 +270,9 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
             ),
       );
 
-      final group = await memberRepo.getGroup(id);
+      final group = await memberRepo
+          .getGroup(id)
+          .timeout(const Duration(seconds: 8));
       if (!mounted) return;
 
       await localSafetyRepo.cacheGroup(group);
@@ -189,8 +321,22 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
           groupId: '${group['id']}',
         );
       }
-    } catch (_) {
-      // Cached membership remains usable when offline.
+    } catch (error) {
+      // 403/404 = membership sudah berakhir (member leave / grup dihapus /
+      // diselesaikan host). Member tidak boleh lagi menerima polling/monitoring
+      // grup ini: bersihkan sesi lokal lalu kembali ke Home.
+      final text = error.toString();
+      if (text.contains('403') ||
+          text.contains('404') ||
+          text.contains('statusCode: 403') ||
+          text.contains('statusCode: 404')) {
+        try {
+          await safety.leaveGroup();
+        } catch (_) {}
+        if (mounted) context.go(RouteNames.home);
+        return;
+      }
+      // Selain itu: cached membership tetap usable ketika offline.
     } finally {
       // BLE SESSION_END / disconnect alerts must be handled even when the
       // API poll failed (offline), otherwise members would stay stuck.
@@ -252,26 +398,7 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
       canPop: !safety.isSessionActive,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop || !context.mounted || !safety.isSessionActive) return;
-        final leave = await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: const Text('Pendakian masih berlangsung'),
-            content: const Text(
-              'Kembali tanpa mengakhiri pendakian? Sistem keselamatan tetap berjalan.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Tetap Mendaki'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Kembali'),
-              ),
-            ],
-          ),
-        );
-        if (leave == true && context.mounted) context.pop();
+        await _confirmLeaveDashboard(context);
       },
       child: Scaffold(
         body: Column(
@@ -288,55 +415,83 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
                     IconButton(
                       tooltip: 'Kembali',
                       icon: const Icon(Icons.arrow_back),
-                      onPressed: () => context.pop(),
+                      onPressed: () {
+                        if (safety.isSessionActive) {
+                          _confirmLeaveDashboard(context);
+                        } else {
+                          _leaveDashboard(context);
+                        }
+                      },
                     ),
-                    const Icon(
-                      Icons.cloud_off,
-                      size: 20,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'JejakAman',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                          const Text(
-                            '🟢 OFFLINE — Safety system active',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(width: 4),
+                    Image.asset(
+                      'assets/images/icon.png',
+                      width: 32,
+                      height: 32,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.terrain,
+                        size: 24,
+                        color: AppColors.primary,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.secondaryContainer,
-                        borderRadius: AppRadius.pill,
-                      ),
+                    const SizedBox(width: 8),
+                    const Expanded(
                       child: Text(
-                        '${members.length} Anggota',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.onSecondaryContainer,
+                        'JejakAman',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryContainer,
                         ),
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text(
+                          'Group Mode',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off,
+                              size: 12,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.secondaryContainer,
+                                borderRadius: AppRadius.pill,
+                              ),
+                              child: Text(
+                                '${members.length} Anggota',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.onSecondaryContainer,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -575,6 +730,18 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
                                   context.push(RouteNames.groupAlert),
                               child: const Text('Lihat peringatan disconnect'),
                             ),
+                            if (!isHost) ...[
+                              const SizedBox(height: 4),
+                              TextButton.icon(
+                                icon: const Icon(Icons.logout, size: 18),
+                                label: const Text('Keluar dari Grup'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.error,
+                                ),
+                                onPressed: () =>
+                                    _confirmLeaveGroup(context, safety),
+                              ),
+                            ],
                           ],
                         ),
                       );

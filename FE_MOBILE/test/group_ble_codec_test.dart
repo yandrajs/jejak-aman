@@ -5,7 +5,10 @@ import 'package:jejakaman/services/group/ble_message_codec.dart';
 
 void main() {
   test('production location sharing defaults to 30 seconds', () {
-    expect(GroupModeConfig.locationSharingInterval, const Duration(seconds: 30));
+    expect(
+      GroupModeConfig.locationSharingInterval,
+      const Duration(seconds: 30),
+    );
   });
 
   test('location message roundtrip', () {
@@ -59,12 +62,16 @@ void main() {
 
   test('sos message roundtrip', () {
     final ts = DateTime.utc(2026, 8, 13, 11, 0);
-    final raw = BleMessageCodec.sos(deviceId: 'DEVICE_B', timestamp: ts);
+    final raw = BleMessageCodec.sos(
+      deviceId: 'DEVICE_B',
+      userId: 7,
+      timestamp: ts,
+    );
     final parsed = BleMessageCodec.parse(raw);
     expect(parsed, isNotNull);
     expect(parsed!.type, BlePeerMessageType.sos);
     expect(parsed.deviceId, 'DEVICE_B');
+    expect(parsed.userId, 7);
     expect(parsed.timestamp, ts.toLocal());
   });
 }
-

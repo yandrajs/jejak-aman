@@ -17,15 +17,15 @@ abstract final class JejakAmanDummyData {
       '${emergencyContact.name} · ${emergencyContact.phone}';
 
   static AppUser user() => AppUser(
-        id: 'user-raka',
-        name: userName,
-        username: username,
-        battery: 82,
-        gpsActive: true,
-        safetyActive: true,
-        mode: HikingMode.group,
-        emergencyContact: emergencyContact,
-      );
+    id: 'user-raka',
+    name: userName,
+    username: username,
+    battery: 82,
+    gpsActive: true,
+    safetyActive: true,
+    mode: HikingMode.group,
+    emergencyContact: emergencyContact,
+  );
 
   static List<GroupMemberSafety> members() {
     final now = DateTime.now();
@@ -66,11 +66,11 @@ abstract final class JejakAmanDummyData {
   }
 
   static HikingGroup group() => HikingGroup(
-        id: 'group-papandayan',
-        name: groupName,
-        code: groupCode,
-        members: members(),
-      );
+    id: 'group-papandayan',
+    name: groupName,
+    code: groupCode,
+    members: members(),
+  );
 
   /// Public hiking area around Gunung Papandayan (not personal locations).
   static List<GpsPoint> trackPoints() {
@@ -118,122 +118,122 @@ abstract final class JejakAmanDummyData {
   }
 
   static List<HikingHistoryItem> history() => [
-        HikingHistoryItem(
-          id: 'h1',
-          mountainName: 'Gunung Papandayan',
-          date: DateTime(2026, 8, 12),
-          duration: const Duration(hours: 3, minutes: 24, seconds: 18),
-          distanceKm: 6.82,
-          mode: HikingMode.group,
-          outcome: HikingSafetyOutcome.safe,
-          memberCount: 4,
-        ),
-        HikingHistoryItem(
-          id: 'h2',
-          mountainName: 'Gunung Tangkuban Perahu',
-          date: DateTime(2026, 8, 4),
-          duration: const Duration(hours: 2, minutes: 48, seconds: 12),
-          distanceKm: 5.21,
-          mode: HikingMode.solo,
-          outcome: HikingSafetyOutcome.safe,
-        ),
-        HikingHistoryItem(
-          id: 'h3',
-          mountainName: 'Gunung Manglayang',
-          date: DateTime(2026, 7, 28),
-          duration: const Duration(hours: 4, minutes: 12, seconds: 8),
-          distanceKm: 7.12,
-          mode: HikingMode.group,
-          outcome: HikingSafetyOutcome.safe,
-          memberCount: 3,
-        ),
-        HikingHistoryItem(
-          id: 'h4',
-          mountainName: 'Gunung Burangrang',
-          date: DateTime(2026, 7, 20),
-          duration: const Duration(hours: 5, minutes: 1, seconds: 21),
-          distanceKm: 8.34,
-          mode: HikingMode.solo,
-          outcome: HikingSafetyOutcome.warning,
-        ),
-        HikingHistoryItem(
-          id: 'h5',
-          mountainName: 'Gunung Gede',
-          date: DateTime(2026, 7, 12),
-          duration: const Duration(hours: 6, minutes: 20, seconds: 14),
-          distanceKm: 9.82,
-          mode: HikingMode.group,
-          outcome: HikingSafetyOutcome.safe,
-          memberCount: 5,
-        ),
-      ];
+    HikingHistoryItem(
+      id: 'h1',
+      mountainName: 'Gunung Papandayan',
+      date: DateTime(2026, 8, 12),
+      duration: const Duration(hours: 3, minutes: 24, seconds: 18),
+      distanceKm: 6.82,
+      mode: HikingMode.group,
+      outcome: HikingSafetyOutcome.safe,
+      memberCount: 4,
+    ),
+    HikingHistoryItem(
+      id: 'h2',
+      mountainName: 'Gunung Tangkuban Perahu',
+      date: DateTime(2026, 8, 4),
+      duration: const Duration(hours: 2, minutes: 48, seconds: 12),
+      distanceKm: 5.21,
+      mode: HikingMode.solo,
+      outcome: HikingSafetyOutcome.safe,
+    ),
+    HikingHistoryItem(
+      id: 'h3',
+      mountainName: 'Gunung Manglayang',
+      date: DateTime(2026, 7, 28),
+      duration: const Duration(hours: 4, minutes: 12, seconds: 8),
+      distanceKm: 7.12,
+      mode: HikingMode.group,
+      outcome: HikingSafetyOutcome.safe,
+      memberCount: 3,
+    ),
+    HikingHistoryItem(
+      id: 'h4',
+      mountainName: 'Gunung Burangrang',
+      date: DateTime(2026, 7, 20),
+      duration: const Duration(hours: 5, minutes: 1, seconds: 21),
+      distanceKm: 8.34,
+      mode: HikingMode.solo,
+      outcome: HikingSafetyOutcome.warning,
+    ),
+    HikingHistoryItem(
+      id: 'h5',
+      mountainName: 'Gunung Gede',
+      date: DateTime(2026, 7, 12),
+      duration: const Duration(hours: 6, minutes: 20, seconds: 14),
+      distanceKm: 9.82,
+      mode: HikingMode.group,
+      outcome: HikingSafetyOutcome.safe,
+      memberCount: 5,
+    ),
+  ];
 
   static List<MapRegion> maps() => const [
-        MapRegion(
-          id: 'map-papandayan',
-          name: 'Gunung Papandayan',
-          sizeLabel: '128 MB',
-          downloaded: true,
-          isDemo: true,
-        ),
-        MapRegion(
-          id: 'map-gede',
-          name: 'Gunung Gede-Pangrango',
-          sizeLabel: '156 MB',
-          downloaded: true,
-          isDemo: true,
-        ),
-        MapRegion(
-          id: 'map-rinjani',
-          name: 'Gunung Rinjani (Demo Map)',
-          sizeLabel: '210 MB',
-          downloaded: false,
-          isDemo: true,
-          progress: 0.42,
-        ),
-      ];
+    MapRegion(
+      id: 'map-papandayan',
+      name: 'Gunung Papandayan',
+      sizeLabel: '128 MB',
+      downloaded: true,
+      isDemo: true,
+    ),
+    MapRegion(
+      id: 'map-gede',
+      name: 'Gunung Gede-Pangrango',
+      sizeLabel: '156 MB',
+      downloaded: true,
+      isDemo: true,
+    ),
+    MapRegion(
+      id: 'map-rinjani',
+      name: 'Gunung Rinjani (Demo Map)',
+      sizeLabel: '210 MB',
+      downloaded: false,
+      isDemo: true,
+      progress: 0.42,
+    ),
+  ];
 
   static List<AppNotificationItem> notifications() => [
-        AppNotificationItem(
-          id: 'n1',
-          title: 'Anggota menjauh',
-          body: 'Anggota Budi mulai menjauh',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 2)),
-        ),
-        AppNotificationItem(
-          id: 'n2',
-          title: 'Safety Check',
-          body: 'Safety check diperlukan',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 18)),
-        ),
-        AppNotificationItem(
-          id: 'n3',
-          title: 'Anggota tidak terdeteksi',
-          body: 'Anggota Citra tidak terdeteksi',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 12)),
-        ),
-        AppNotificationItem(
-          id: 'n4',
-          title: 'GPS',
-          body: 'GPS aktif — akurasi ±5 m',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
-        ),
-      ];
+    AppNotificationItem(
+      id: 'n1',
+      title: 'Anggota menjauh',
+      body: 'Anggota Budi mulai menjauh',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 2)),
+    ),
+    AppNotificationItem(
+      id: 'n2',
+      title: 'Safety Check',
+      body: 'Safety check diperlukan',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 18)),
+    ),
+    AppNotificationItem(
+      id: 'n3',
+      title: 'Anggota tidak terdeteksi',
+      body: 'Anggota Citra tidak terdeteksi',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 12)),
+    ),
+    AppNotificationItem(
+      id: 'n4',
+      title: 'GPS',
+      body: 'GPS aktif — akurasi ±5 m',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
+    ),
+  ];
 
   static List<SafetyEvent> safetyEvents() => [
-        SafetyEvent(
-          id: 'e1',
-          title: 'Budi menjauh',
-          message: 'Jarak proximity > 15 m',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 2)),
-          status: SafetyStatus.outOfRange,
-        ),
-        SafetyEvent(
-          id: 'e2',
-          title: 'Citra tidak terdeteksi',
-          message: 'Last detected 12 menit lalu',
-          createdAt: DateTime.now().subtract(const Duration(minutes: 12)),
-          status: SafetyStatus.notDetected,
-        ),
-      ];
+    SafetyEvent(
+      id: 'e1',
+      title: 'Budi menjauh',
+      message: 'Jarak proximity > 15 m',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 2)),
+      status: SafetyStatus.outOfRange,
+    ),
+    SafetyEvent(
+      id: 'e2',
+      title: 'Citra tidak terdeteksi',
+      message: 'Last detected 12 menit lalu',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 12)),
+      status: SafetyStatus.notDetected,
+    ),
+  ];
 }

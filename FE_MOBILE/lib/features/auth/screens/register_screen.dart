@@ -99,7 +99,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 const Text(
                   'Akun dipakai untuk sync riwayat dan kontak darurat saat online.',
-                  style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 16),
+                  style: TextStyle(
+                    color: AppColors.onSurfaceVariant,
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.stackMd),
                 TextFormField(
@@ -166,7 +169,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   height: 52,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: AppRadius.pill),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.pill,
+                      ),
                     ),
                     onPressed: loading ? null : _register,
                     child: loading

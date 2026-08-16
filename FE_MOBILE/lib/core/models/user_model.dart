@@ -16,22 +16,22 @@ class UserModel {
   final String role;
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-        id: json['id'].toString(),
-        name: json['name'] as String,
-        email: json['email'] as String,
-        phone: json['phone'] as String?,
-        avatarUrl: json['avatar_url'] as String?,
-        role: json['role'] as String? ?? 'hiker',
-      );
+    id: json['id'].toString(),
+    name: json['name'] as String,
+    email: json['email'] as String,
+    phone: json['phone'] as String?,
+    avatarUrl: json['avatar_url'] as String?,
+    role: json['role'] as String? ?? 'hiker',
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'email': email,
-        'phone': phone,
-        'avatar_url': avatarUrl,
-        'role': role,
-      };
+    'id': id,
+    'name': name,
+    'email': email,
+    'phone': phone,
+    'avatar_url': avatarUrl,
+    'role': role,
+  };
 }
 
 class AuthResponse {
@@ -46,10 +46,10 @@ class AuthResponse {
   final UserModel user;
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) => AuthResponse(
-        accessToken: (json['token'] ?? json['access_token']) as String,
-        refreshToken: json['refresh_token'] as String?,
-        user: UserModel.fromJson(json['user'] as Map<String, dynamic>),
-      );
+    accessToken: (json['token'] ?? json['access_token']) as String,
+    refreshToken: json['refresh_token'] as String?,
+    user: UserModel.fromJson(json['user'] as Map<String, dynamic>),
+  );
 }
 
 class LoginRequest {
@@ -75,10 +75,10 @@ class RegisterRequest {
   final String? phone;
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'email': email,
-        'password': password,
-        'password_confirmation': password,
-        if (phone != null) 'phone': phone,
-      };
+    'name': name,
+    'email': email,
+    'password': password,
+    'password_confirmation': password,
+    if (phone != null) 'phone': phone,
+  };
 }

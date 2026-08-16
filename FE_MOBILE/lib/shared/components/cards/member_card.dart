@@ -8,11 +8,7 @@ import '../badges/ble_status_badge.dart';
 import '../badges/role_badge.dart';
 
 class MemberCard extends StatelessWidget {
-  const MemberCard({
-    super.key,
-    required this.member,
-    this.onTap,
-  });
+  const MemberCard({super.key, required this.member, this.onTap});
 
   final MemberModel member;
   final VoidCallback? onTap;
@@ -30,11 +26,14 @@ class MemberCard extends StatelessWidget {
               CircleAvatar(
                 radius: 28,
                 backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                backgroundImage:
-                    member.avatarUrl != null ? NetworkImage(member.avatarUrl!) : null,
+                backgroundImage: member.avatarUrl != null
+                    ? NetworkImage(member.avatarUrl!)
+                    : null,
                 child: member.avatarUrl == null
                     ? Text(
-                        member.name.isNotEmpty ? member.name[0].toUpperCase() : '?',
+                        member.name.isNotEmpty
+                            ? member.name[0].toUpperCase()
+                            : '?',
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,

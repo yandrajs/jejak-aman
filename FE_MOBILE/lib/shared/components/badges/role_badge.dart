@@ -40,7 +40,11 @@ class RoleBadge extends StatelessWidget {
       ),
       child: Text(
         _label,
-        style: TextStyle(color: _color, fontWeight: FontWeight.w600, fontSize: 11),
+        style: TextStyle(
+          color: _color,
+          fontWeight: FontWeight.w600,
+          fontSize: 11,
+        ),
       ),
     );
   }

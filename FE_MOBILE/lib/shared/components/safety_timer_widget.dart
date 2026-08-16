@@ -86,7 +86,9 @@ class _SafetyTimerWidgetState extends State<SafetyTimerWidget> {
                     child: CircularProgressIndicator(
                       value: _progress,
                       strokeWidth: 8,
-                      backgroundColor: AppColors.neutralDark.withValues(alpha: 0.08),
+                      backgroundColor: AppColors.neutralDark.withValues(
+                        alpha: 0.08,
+                      ),
                       color: isUrgent ? AppColors.tertiary : AppColors.primary,
                     ),
                   ),

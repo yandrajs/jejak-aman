@@ -18,24 +18,24 @@ class MountainModel {
   final String? description;
 
   factory MountainModel.fromJson(Map<String, dynamic> json) => MountainModel(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        location: json['location'] as String,
-        elevation: (json['elevation'] as num?)?.toDouble() ?? 0,
-        difficulty: json['difficulty'] as String? ?? 'medium',
-        imageUrl: json['image_url'] as String?,
-        description: json['description'] as String?,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    location: json['location'] as String,
+    elevation: (json['elevation'] as num?)?.toDouble() ?? 0,
+    difficulty: json['difficulty'] as String? ?? 'medium',
+    imageUrl: json['image_url'] as String?,
+    description: json['description'] as String?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'location': location,
-        'elevation': elevation,
-        'difficulty': difficulty,
-        'image_url': imageUrl,
-        'description': description,
-      };
+    'id': id,
+    'name': name,
+    'location': location,
+    'elevation': elevation,
+    'difficulty': difficulty,
+    'image_url': imageUrl,
+    'description': description,
+  };
 }
 
 class TrailModel {
@@ -54,18 +54,18 @@ class TrailModel {
   final double estimatedHours;
 
   factory TrailModel.fromJson(Map<String, dynamic> json) => TrailModel(
-        id: json['id'] as String,
-        mountainId: json['mountain_id'] as String,
-        name: json['name'] as String,
-        distanceKm: (json['distance_km'] as num?)?.toDouble() ?? 0,
-        estimatedHours: (json['estimated_hours'] as num?)?.toDouble() ?? 0,
-      );
+    id: json['id'] as String,
+    mountainId: json['mountain_id'] as String,
+    name: json['name'] as String,
+    distanceKm: (json['distance_km'] as num?)?.toDouble() ?? 0,
+    estimatedHours: (json['estimated_hours'] as num?)?.toDouble() ?? 0,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'mountain_id': mountainId,
-        'name': name,
-        'distance_km': distanceKm,
-        'estimated_hours': estimatedHours,
-      };
+    'id': id,
+    'mountain_id': mountainId,
+    'name': name,
+    'distance_km': distanceKm,
+    'estimated_hours': estimatedHours,
+  };
 }

@@ -7,9 +7,12 @@ import '../../../app/theme/radius.dart';
 import '../../../app/theme/spacing.dart';
 import '../../../core/routing/route_names.dart';
 import '../../../data/models/safety_models.dart';
+import '../../../data/models/solo_checkpoint.dart';
 import '../../../services/safety/safety_monitor_service.dart';
 import '../../../shared/components/headers/jejakaman_status_bar.dart';
 
+/// Setup rencana pendakian solo: nama gunung + daftar checkpoint/pos dengan
+/// prediksi waktu tiba. Jumlah checkpoint DINAMIS (tidak hardcode).
 class SoloSetupScreen extends StatefulWidget {
   const SoloSetupScreen({super.key});
 
@@ -18,23 +21,101 @@ class SoloSetupScreen extends StatefulWidget {
 }
 
 class _SoloSetupScreenState extends State<SoloSetupScreen> {
-  final _destination = TextEditingController();
-  bool _inactivityAlert = true;
-  int _checkIntervalMin = 30;
+  final _mountainController = TextEditingController();
+  final List<_CheckpointDraft> _posDrafts = [];
+  final _CheckpointDraft _peakDraft = _CheckpointDraft(
+    name: 'Puncak',
+    isPeak: true,
+  );
+  bool _saving = false;
+
+  /// Semua baris yang tampil: pos dinamis + Puncak selalu di paling akhir.
+  List<_CheckpointDraft> get _allDrafts => [..._posDrafts, _peakDraft];
+
+  @override
+  void initState() {
+    super.initState();
+    _posDrafts.add(_CheckpointDraft(name: 'Pos 1'));
+    // Jika sesi solo sudah ACTIVE (dari masuk sebelumnya/restart), langsung
+    // kembali ke dashboard — jangan buat sesi kedua.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final safety = context.read<SafetyMonitorService>();
+      if (safety.isSessionActive && safety.mode == HikingMode.solo) {
+        context.go(RouteNames.soloDashboard);
+      }
+    });
+  }
 
   @override
   void dispose() {
-    _destination.dispose();
+    _mountainController.dispose();
     super.dispose();
   }
 
+  bool get _canStart =>
+      _mountainController.text.trim().isNotEmpty &&
+      _allDrafts.every((c) => c.name.trim().isNotEmpty && c.targetTime != null);
+
+  Future<void> _pickTime(_CheckpointDraft draft) async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: draft.targetTime ?? now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 5),
+      helpText: 'Prediksi tiba — tanggal',
+    );
+    if (date == null || !mounted) return;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(draft.targetTime ?? now),
+      helpText: 'Prediksi tiba — jam',
+    );
+    if (time == null || !mounted) return;
+
+    setState(() {
+      draft.targetTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
+    });
+  }
+
   Future<void> _start() async {
+    if (!_canStart || _saving) return;
+    setState(() => _saving = true);
+
+    final inputs = [
+      for (final c in _allDrafts)
+        SoloCheckpointInput(name: c.name.trim(), targetTime: c.targetTime!),
+    ];
+
     try {
-      await context.read<SafetyMonitorService>().startSession(hikingMode: HikingMode.solo, name: _destination.text);
+      // Buat sesi + checkpoint dalam satu transaksi, lalu mulai runtime.
+      final safety = context.read<SafetyMonitorService>();
+      await safety.startSession(
+        hikingMode: HikingMode.solo,
+        name: _mountainController.text.trim(),
+        soloCheckpoints: inputs,
+      );
+      // Progress checkpoint sudah dimuat di dalam startSession; refresh ulang
+      // agar state UI pasti terbaru.
       if (!mounted) return;
-      context.push(RouteNames.soloDashboard);
+      await safety.refreshSoloProgress();
+      if (!mounted) return;
+      context.go(RouteNames.soloDashboard);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('$error')));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -42,7 +123,10 @@ class _SoloSetupScreenState extends State<SoloSetupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(showBack: true, centerTitle: 'Solo Setup'),
+      appBar: const JejakAmanStatusBar(
+        showBack: true,
+        centerTitle: 'Rencana Solo',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
         children: [
@@ -52,76 +136,172 @@ class _SoloSetupScreenState extends State<SoloSetupScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Konfigurasi safety check dan tujuan sebelum memulai sesi offline.',
-            style: TextStyle(color: AppColors.onSurfaceVariant),
+            'Tentukan nama gunung dan prediksi waktu tiba di setiap pos. Jumlah pos bisa ditambah sesuai rute.',
+            style: TextStyle(color: AppColors.onSurfaceVariant, height: 1.4),
           ),
           const SizedBox(height: AppSpacing.stackMd),
-          const Text('Tujuan', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          TextField(controller: _destination, decoration: const InputDecoration(hintText: 'Nama tujuan pendakian')),
-          const SizedBox(height: 16),
-          const Text('Rencana Rute', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.outlineVariant),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.map_outlined, color: AppColors.secondary),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text('Peta perangkat · menunggu GPS'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Deteksi tidak bergerak'),
-            subtitle: const Text('Minta safety check jika tidak ada pergerakan'),
-            value: _inactivityAlert,
-            activeThumbColor: AppColors.secondary,
-            onChanged: (v) => setState(() => _inactivityAlert = v),
+          const Text(
+            'Nama Gunung',
+            style: TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
-          const Text('Interval Safety Check', style: TextStyle(fontWeight: FontWeight.w600)),
+          TextField(
+            controller: _mountainController,
+            textCapitalization: TextCapitalization.words,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(hintText: 'cth: Gunung Semeru'),
+          ),
+          const SizedBox(height: AppSpacing.stackMd),
+          const Text(
+            'Checkpoint / Pos',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Pos bisa diisi bebas. Checkpoint terakhir selalu Puncak.',
+            style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+          ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [15, 30, 45, 60].map((m) {
-              final selected = _checkIntervalMin == m;
-              return ChoiceChip(
-                label: Text('$m mnt'),
-                selected: selected,
-                onSelected: (_) => setState(() => _checkIntervalMin = m),
-                selectedColor: AppColors.secondaryContainer,
+          for (var i = 0; i < _allDrafts.length; i++) ...[
+            _CheckpointTile(
+              draft: _allDrafts[i],
+              number: i + 1,
+              isPeak: _allDrafts[i].isPeak,
+              onPickTime: () => _pickTime(_allDrafts[i]),
+              onRemove: !_allDrafts[i].isPeak && _posDrafts.length > 1
+                  ? () => setState(() => _posDrafts.removeAt(i))
+                  : null,
+            ),
+            const SizedBox(height: 8),
+          ],
+          TextButton.icon(
+            icon: const Icon(Icons.add),
+            label: const Text('Tambah Pos'),
+            onPressed: () => setState(() {
+              _posDrafts.add(
+                _CheckpointDraft(name: 'Pos ${_posDrafts.length + 1}'),
               );
-            }).toList(),
+            }),
           ),
-          const SizedBox(height: 16),
-          const Text('Kontak Darurat', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const CircleAvatar(
-              backgroundColor: AppColors.primaryContainer,
-              child: Icon(Icons.person, color: AppColors.onPrimaryContainer),
-            ),
-            title: const Text('Kontak tersimpan di perangkat'),
-            subtitle: const Text('Kelola kontak di Pengaturan → Kontak Darurat'),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.stackMd),
           SizedBox(
             height: 52,
             child: ElevatedButton(
-              onPressed: _start,
-              child: const Text('Mulai Sesi'),
+              onPressed: _canStart ? _start : null,
+              child: _saving
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('Mulai Pendakian'),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckpointDraft {
+  _CheckpointDraft({required this.name, this.isPeak = false});
+
+  String name;
+  DateTime? targetTime;
+  final bool isPeak;
+
+  String get timeLabel {
+    final t = targetTime;
+    if (t == null) return 'Atur waktu';
+    final hh = t.hour.toString().padLeft(2, '0');
+    final mm = t.minute.toString().padLeft(2, '0');
+    return '$hh:$mm • ${t.day}/${t.month}/${t.year}';
+  }
+}
+
+class _CheckpointTile extends StatelessWidget {
+  const _CheckpointTile({
+    required this.draft,
+    required this.number,
+    required this.onPickTime,
+    this.onRemove,
+    this.isPeak = false,
+  });
+
+  final _CheckpointDraft draft;
+  final int number;
+  final VoidCallback onPickTime;
+  final VoidCallback? onRemove;
+  final bool isPeak;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isPeak
+            ? AppColors.tertiaryContainer.withValues(alpha: 0.12)
+            : AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: draft.targetTime == null
+              ? AppColors.outlineVariant
+              : isPeak
+              ? AppColors.tertiary
+              : AppColors.secondary.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (isPeak) ...[
+                const Icon(Icons.flag, size: 18, color: AppColors.tertiary),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: isPeak
+                    ? const Text(
+                        'Puncak',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.tertiary,
+                        ),
+                      )
+                    : TextField(
+                        controller: TextEditingController(text: draft.name),
+                        decoration: InputDecoration(
+                          labelText: 'Pos $number',
+                          hintText: 'cth: Pos 1 / Shelter 2',
+                          isDense: true,
+                          border: InputBorder.none,
+                        ),
+                        onChanged: (v) => draft.name = v,
+                      ),
+              ),
+              if (onRemove != null)
+                IconButton(
+                  icon: const Icon(Icons.close, size: 18),
+                  tooltip: 'Hapus',
+                  onPressed: onRemove,
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.schedule, size: 16),
+            label: Text(
+              '${draft.targetTime == null ? 'Set target tiba' : draft.timeLabel}',
+            ),
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: onPickTime,
           ),
         ],
       ),

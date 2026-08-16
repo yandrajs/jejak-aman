@@ -47,8 +47,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(AppSpacing.marginMobile),
         children: [
           const Text(
-              'Settings',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.primary),
+            'Settings',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(height: 16),
           _Section(
@@ -59,7 +63,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: const CircleAvatar(
                     backgroundColor: AppColors.primaryContainer,
-                    child: Icon(Icons.person, color: AppColors.onPrimaryContainer),
+                    child: Icon(
+                      Icons.person,
+                      color: AppColors.onPrimaryContainer,
+                    ),
                   ),
                   title: Text(displayName),
                   subtitle: Text(displaySub),
@@ -110,7 +117,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.cloud_off, color: AppColors.primary),
+                  leading: const Icon(
+                    Icons.cloud_off,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Offline Mode'),
                   subtitle: Text(safety.offlineStatus),
                 ),

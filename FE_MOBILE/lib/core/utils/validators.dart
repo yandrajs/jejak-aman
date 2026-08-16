@@ -20,7 +20,8 @@ class Validators {
   }
 
   static String? phone(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Nomor telepon wajib diisi';
+    if (value == null || value.trim().isEmpty)
+      return 'Nomor telepon wajib diisi';
     final regex = RegExp(r'^\+?[0-9]{10,15}$');
     if (!regex.hasMatch(value.trim())) return 'Format nomor tidak valid';
     return null;

@@ -26,30 +26,30 @@ class SosAlertModel {
   final DateTime? createdAt;
 
   factory SosAlertModel.fromJson(Map<String, dynamic> json) => SosAlertModel(
-        id: json['id'] as String,
-        memberId: json['member_id'] as String,
-        memberName: json['member_name'] as String,
-        type: _typeFromString(json['type'] as String? ?? 'manual'),
-        status: _statusFromString(json['status'] as String? ?? 'active'),
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
-        message: json['message'] as String?,
-        createdAt: json['created_at'] != null
-            ? DateTime.parse(json['created_at'] as String)
-            : null,
-      );
+    id: json['id'] as String,
+    memberId: json['member_id'] as String,
+    memberName: json['member_name'] as String,
+    type: _typeFromString(json['type'] as String? ?? 'manual'),
+    status: _statusFromString(json['status'] as String? ?? 'active'),
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
+    message: json['message'] as String?,
+    createdAt: json['created_at'] != null
+        ? DateTime.parse(json['created_at'] as String)
+        : null,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'member_id': memberId,
-        'member_name': memberName,
-        'type': type.name,
-        'status': status.name,
-        'latitude': latitude,
-        'longitude': longitude,
-        'message': message,
-        'created_at': createdAt?.toIso8601String(),
-      };
+    'id': id,
+    'member_id': memberId,
+    'member_name': memberName,
+    'type': type.name,
+    'status': status.name,
+    'latitude': latitude,
+    'longitude': longitude,
+    'message': message,
+    'created_at': createdAt?.toIso8601String(),
+  };
 
   static SosAlertType _typeFromString(String value) {
     switch (value) {

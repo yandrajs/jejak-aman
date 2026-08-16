@@ -77,7 +77,10 @@ abstract final class JejakAmanTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceContainerLowest,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.outlineVariant),
@@ -97,7 +100,9 @@ abstract final class JejakAmanTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return textTheme.labelSmall?.copyWith(
-            color: selected ? AppColors.onSecondaryContainer : AppColors.onSurfaceVariant,
+            color: selected
+                ? AppColors.onSecondaryContainer
+                : AppColors.onSurfaceVariant,
             fontWeight: FontWeight.w500,
           );
         }),

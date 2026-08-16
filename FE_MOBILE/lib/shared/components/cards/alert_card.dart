@@ -4,11 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/models/sos_alert_model.dart';
 
 class AlertCard extends StatelessWidget {
-  const AlertCard({
-    super.key,
-    required this.alert,
-    this.onTap,
-  });
+  const AlertCard({super.key, required this.alert, this.onTap});
 
   final SosAlertModel alert;
   final VoidCallback? onTap;
@@ -39,7 +35,9 @@ class AlertCard extends StatelessWidget {
           alert.typeLabel,
           style: TextStyle(fontWeight: FontWeight.w600, color: _color),
         ),
-        subtitle: Text('${alert.memberName}${alert.message != null ? ' • ${alert.message}' : ''}'),
+        subtitle: Text(
+          '${alert.memberName}${alert.message != null ? ' • ${alert.message}' : ''}',
+        ),
         trailing: const Icon(Icons.chevron_right),
       ),
     );

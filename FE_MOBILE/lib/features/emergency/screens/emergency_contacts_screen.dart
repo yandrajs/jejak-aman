@@ -47,12 +47,15 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     }
     setState(() => _syncing = true);
     try {
-      final count =
-          await context.read<EmergencyContactRepository>().syncFromServer();
+      final count = await context
+          .read<EmergencyContactRepository>()
+          .syncFromServer();
       await _load();
-      _toast(count == 0
-          ? 'Tidak ada kontak dari server.'
-          : '$count kontak disinkronkan.');
+      _toast(
+        count == 0
+            ? 'Tidak ada kontak dari server.'
+            : '$count kontak disinkronkan.',
+      );
     } catch (_) {
       _toast('Gagal sync. Periksa koneksi atau token login.');
     } finally {
@@ -61,15 +64,18 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   }
 
   Future<void> _addOrEdit({Map<String, dynamic>? existing}) async {
-    if (existing == null && _items.length >= AppConstants.maxEmergencyContacts) {
+    if (existing == null &&
+        _items.length >= AppConstants.maxEmergencyContacts) {
       _toast('Maksimal ${AppConstants.maxEmergencyContacts} kontak darurat.');
       return;
     }
 
-    final nameCtrl =
-        TextEditingController(text: existing?['name']?.toString() ?? '');
-    final phoneCtrl =
-        TextEditingController(text: existing?['phone']?.toString() ?? '');
+    final nameCtrl = TextEditingController(
+      text: existing?['name']?.toString() ?? '',
+    );
+    final phoneCtrl = TextEditingController(
+      text: existing?['phone']?.toString() ?? '',
+    );
     final relationCtrl = TextEditingController(
       text: existing?['relationship']?.toString() ?? '',
     );
@@ -214,7 +220,10 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const JejakAmanStatusBar(showBack: true, centerTitle: 'Kontak Darurat'),
+      appBar: const JejakAmanStatusBar(
+        showBack: true,
+        centerTitle: 'Kontak Darurat',
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addOrEdit(),
         backgroundColor: AppColors.primary,
@@ -271,8 +280,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 else
                   ..._items.map((item) {
                     final id = '${item['client_uuid']}';
-                    final primary =
-                        (item['is_primary'] as num?)?.toInt() == 1;
+                    final primary = (item['is_primary'] as num?)?.toInt() == 1;
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: BoxDecoration(
@@ -299,8 +307,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                         subtitle: Text(
                           [
                             '${item['phone']}',
-                            if ((item['relationship'] as String?)
-                                    ?.isNotEmpty ==
+                            if ((item['relationship'] as String?)?.isNotEmpty ==
                                 true)
                               item['relationship'],
                             if (primary) 'Utama',

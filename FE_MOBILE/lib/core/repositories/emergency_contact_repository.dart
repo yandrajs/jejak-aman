@@ -9,7 +9,8 @@ class EmergencyContactRepository {
   final LocalSafetyRepository _local;
   final ApiClient _api;
 
-  Future<List<Map<String, dynamic>>> listLocal() => _local.listEmergencyContacts();
+  Future<List<Map<String, dynamic>>> listLocal() =>
+      _local.listEmergencyContacts();
 
   Future<String> saveLocal({
     required String name,
@@ -49,8 +50,7 @@ class EmergencyContactRepository {
         phone: phone,
         relationship: item['relationship'] as String?,
         isPrimary: item['is_primary'] == true || item['is_primary'] == 1,
-        clientUuid: item['client_uuid']?.toString() ??
-            'server-${item['id']}',
+        clientUuid: item['client_uuid']?.toString() ?? 'server-${item['id']}',
       );
       count++;
     }

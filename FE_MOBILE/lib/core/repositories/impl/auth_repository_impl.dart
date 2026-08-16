@@ -7,7 +7,11 @@ import '../../services/storage_service.dart';
 import '../../services/secure_token_service.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._api, this._storage, {SecureTokenService? tokenService}) : _tokens = tokenService ?? SecureTokenService();
+  AuthRepositoryImpl(
+    this._api,
+    this._storage, {
+    SecureTokenService? tokenService,
+  }) : _tokens = tokenService ?? SecureTokenService();
 
   final ApiClient _api;
   final StorageService _storage;
@@ -15,16 +19,26 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthResponse> login(LoginRequest request) async {
-    final response = await _api.post(ApiEndpoints.login, data: request.toJson());
-    final auth = AuthResponse.fromJson(_envelope(response.data)['data'] as Map<String, dynamic>);
+    final response = await _api.post(
+      ApiEndpoints.login,
+      data: request.toJson(),
+    );
+    final auth = AuthResponse.fromJson(
+      _envelope(response.data)['data'] as Map<String, dynamic>,
+    );
     await _persistAuth(auth);
     return auth;
   }
 
   @override
   Future<AuthResponse> register(RegisterRequest request) async {
-    final response = await _api.post(ApiEndpoints.register, data: request.toJson());
-    final auth = AuthResponse.fromJson(_envelope(response.data)['data'] as Map<String, dynamic>);
+    final response = await _api.post(
+      ApiEndpoints.register,
+      data: request.toJson(),
+    );
+    final auth = AuthResponse.fromJson(
+      _envelope(response.data)['data'] as Map<String, dynamic>,
+    );
     await _persistAuth(auth);
     return auth;
   }
@@ -45,13 +59,17 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<UserModel> getProfile() async {
     final response = await _api.get(ApiEndpoints.profile);
-    return UserModel.fromJson(_envelope(response.data)['data']['user'] as Map<String, dynamic>);
+    return UserModel.fromJson(
+      _envelope(response.data)['data']['user'] as Map<String, dynamic>,
+    );
   }
 
   @override
   Future<UserModel> updateProfile(Map<String, dynamic> data) async {
     final response = await _api.put(ApiEndpoints.profile, data: data);
-    final user = UserModel.fromJson(_envelope(response.data)['data']['user'] as Map<String, dynamic>);
+    final user = UserModel.fromJson(
+      _envelope(response.data)['data']['user'] as Map<String, dynamic>,
+    );
     await _storage.setJson(StorageKeys.userProfile, user.toJson());
     return user;
   }

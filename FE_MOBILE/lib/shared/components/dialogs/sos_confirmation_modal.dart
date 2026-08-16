@@ -4,12 +4,15 @@ import '../../../core/constants/app_colors.dart';
 import '../buttons/custom_button.dart';
 
 class SosConfirmationModal extends StatelessWidget {
-  const SosConfirmationModal({super.key});
+  const SosConfirmationModal({super.key, this.description});
 
-  static Future<bool?> show(BuildContext context) {
+  /// Deskripsi konfirmasi; default = teks group (BLE mesh + API).
+  final String? description;
+
+  static Future<bool?> show(BuildContext context, {String? description}) {
     return showDialog<bool>(
       context: context,
-      builder: (_) => const SosConfirmationModal(),
+      builder: (_) => SosConfirmationModal(description: description),
     );
   }
 
@@ -25,10 +28,11 @@ class SosConfirmationModal extends StatelessWidget {
           Text('Aktifkan SOS?', style: TextStyle(color: Colors.white)),
         ],
       ),
-      content: const Text(
-        'Sinyal darurat akan dikirim ke anggota grup dan kontak darurat '
-        'melalui BLE mesh dan API backend.',
-        style: TextStyle(color: Colors.white70),
+      content: Text(
+        description ??
+            'Sinyal darurat akan dikirim ke anggota grup dan kontak darurat '
+                'melalui BLE mesh dan API backend.',
+        style: const TextStyle(color: Colors.white70, height: 1.4),
       ),
       actions: [
         CustomButton(
