@@ -2,7 +2,10 @@
 class AppConfig {
   const AppConfig._(this.apiBaseUrl);
 
-  static const String _rawApiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String _rawApiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://tumble-distrust-recognize.ngrok-free.dev/api/v1',
+  );
 
   factory AppConfig.fromEnvironment() =>
       AppConfig.fromApiBaseUrl(_rawApiBaseUrl);

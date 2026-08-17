@@ -308,6 +308,12 @@ class GroupBleCoordinator {
     final message = BleMessageCodec.parse(raw);
     if (message == null || !_active) return;
 
+    if (kDebugMode && message.type == BlePeerMessageType.sos) {
+      debugPrint(
+        '[SOS DEBUG] onMessage device=${message.deviceId} userId=${message.userId}',
+      );
+    }
+
     switch (message.type) {
       case BlePeerMessageType.location:
         _applyPeerLocation(message);
@@ -421,6 +427,11 @@ class GroupBleCoordinator {
     // di-resolve dari deviceId ATAU userId (payload SOS kini membawa userId),
     // sehingga SOS tetap diterima walau deviceId belum sinkron (backend offline).
     if (message.deviceId.isEmpty || message.deviceId == _localDeviceId) {
+      if (kDebugMode) {
+        debugPrint(
+          '[SOS DEBUG] ignore self device=${message.deviceId} local=$_localDeviceId',
+        );
+      }
       return;
     }
     var memberId = GroupMemberMapper.memberIdForDeviceId(
@@ -430,8 +441,8 @@ class GroupBleCoordinator {
     if (memberId == null && (message.userId == null || message.userId! <= 0)) {
       if (kDebugMode) {
         debugPrint(
-          '[BLE] SOS ignored from unknown device ${message.deviceId} '
-          '(bukan member aktif).',
+          '[SOS DEBUG] ignore no-identity device=${message.deviceId}'
+          ' userId=${message.userId} members=${_members.length}',
         );
       }
       return;
@@ -447,7 +458,9 @@ class GroupBleCoordinator {
     if (memberId == null) {
       if (kDebugMode) {
         debugPrint(
-          '[BLE] SOS ignored from user ${message.userId} (bukan member aktif).',
+          '[SOS DEBUG] ignore no-member-match device=${message.deviceId}'
+          ' userId=${message.userId} memberUserIds='
+          '${_members.map((m) => '${m.name}:${m.userId}:${m.isLocal}').join(',')}',
         );
       }
       return;
@@ -455,6 +468,12 @@ class GroupBleCoordinator {
 
     final member = indexOf(memberId);
     final name = member?.name ?? 'Anggota';
+    if (kDebugMode) {
+      debugPrint(
+        '[SOS DEBUG] recv device=${message.deviceId} userId=${message.userId}'
+        ' memberId=$memberId name=$name',
+      );
+    }
     _lastSeenByDeviceId[message.deviceId] = DateTime.now();
     _alertedDisconnectIds.remove(memberId);
     if (kDebugMode) {

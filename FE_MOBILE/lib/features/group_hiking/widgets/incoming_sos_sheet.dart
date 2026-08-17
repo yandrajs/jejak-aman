@@ -136,7 +136,9 @@ class IncomingSosSheet extends StatelessWidget {
               label: 'Pembaruan lokasi',
               value: _formatLastUpdate(alert.lastLocationAt),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
+            const Divider(height: 1),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(

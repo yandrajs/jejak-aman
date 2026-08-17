@@ -6,6 +6,7 @@ import '../../../app/theme/colors.dart';
 import '../../../app/theme/radius.dart';
 import '../../../app/theme/spacing.dart';
 import '../../../core/constants/storage_keys.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/route_names.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../features/auth/providers/auth_provider.dart';
@@ -23,6 +24,33 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _safetyCheck = true;
   bool _proximityAlert = true;
+  final _apiUrlController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _apiUrlController.text = context.read<ApiClient>().baseUrl;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _apiUrlController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveApiUrl() async {
+    final error = await context.read<ApiClient>().setBaseUrl(
+      _apiUrlController.text.trim(),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(error ?? 'URL server disimpan.')));
+  }
 
   Future<void> _logout() async {
     await context.read<AuthProvider>().logout();
@@ -138,6 +166,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: const Text('Diagnostik teknis (developer)'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(RouteNames.bleDiagnostic),
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: 'Server / API',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _apiUrlController,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    labelText: 'API Base URL',
+                    hintText: 'https://example.com/api/v1',
+                    helperText:
+                        'Gunakan URL ngrok / LAN / emulator. Berlaku tanpa rebuild.',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: ElevatedButton(
+                    onPressed: _saveApiUrl,
+                    child: const Text('Simpan URL Server'),
+                  ),
                 ),
               ],
             ),

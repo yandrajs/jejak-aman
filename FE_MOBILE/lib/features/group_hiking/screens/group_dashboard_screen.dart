@@ -275,6 +275,21 @@ class _GroupDashboardScreenState extends State<GroupDashboardScreen> {
           .timeout(const Duration(seconds: 8));
       if (!mounted) return;
 
+      // SOS grup: ambil semua event ACTIVE (backend-as-hub) & ingest.
+      // Best-effort: kalau gagal, polling berikutnya coba lagi.
+      unawaited(
+        memberRepo
+            .getGroupSos(id)
+            .then<void>(
+              (events) {
+                safety.ingestGroupSos(events);
+              },
+              onError: (Object e, StackTrace s) {
+                debugPrint('[group] getGroupSos failed: $e');
+              },
+            ),
+      );
+
       await localSafetyRepo.cacheGroup(group);
       if (!mounted) return;
 

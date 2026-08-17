@@ -7,6 +7,7 @@ use App\Http\Requests\JoinGroupRequest;
 use App\Models\Expedition;
 use App\Models\Group;
 use App\Models\GroupMember;
+use App\Models\SafetyEvent;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -143,6 +144,60 @@ class GroupController extends Controller
         }
 
         return $group;
+    }
+
+    /**
+     * Kirim SOS dalam konteks GRUP. Disimpan sebagai SafetyEvent ber-group_id
+     * sehingga SEMUA member dalam grup bisa mengambilnya (sumber truth =
+     * backend, bukan BLE per-device yang bisa asimetris).
+     */
+    public function sos(Request $request, Group $group)
+    {
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
+        if (!$membership) return ApiResponse::error('Anda bukan anggota kelompok ini.', 403);
+
+        $data = $request->validate([
+            'latitude' => ['nullable', 'numeric'],
+            'longitude' => ['nullable', 'numeric'],
+            'recorded_at' => ['nullable', 'date'],
+            'client_uuid' => ['nullable', 'uuid'],
+        ]);
+
+        $event = SafetyEvent::updateOrCreate(
+            ['client_uuid' => $data['client_uuid'] ?? Str::uuid()],
+            [
+                'group_id' => $group->id,
+                'group_member_id' => $membership->id,
+                'user_id' => $request->user()->id,
+                'type' => 'sos_activated',
+                'status' => 'active',
+                'latitude' => $data['latitude'] ?? null,
+                'longitude' => $data['longitude'] ?? null,
+                'metadata' => ['group_id' => $group->id],
+                'occurred_at' => $data['recorded_at'] ?? now(),
+            ]
+        );
+
+        return ApiResponse::success('SOS grup terkirim.', $event->load('user:id,name'), 201);
+    }
+
+    /**
+     * Ambil SEMUA SOS ACTIVE dalam grup (semua member), untuk polling dashboard.
+     * Konsep: group_id = group ini, status = active. Penerima memfilter sender sendiri.
+     */
+    public function sosList(Request $request, Group $group)
+    {
+        $membership = $group->members()->active()->where('user_id', $request->user()->id)->first();
+        if (!$membership) return ApiResponse::error('Anda bukan anggota kelompok ini.', 403);
+
+        $events = SafetyEvent::where('group_id', $group->id)
+            ->where('type', 'sos_activated')
+            ->where('status', 'active')
+            ->with('user:id,name')
+            ->latest('occurred_at')
+            ->get();
+
+        return ApiResponse::success('Daftar SOS grup berhasil diambil.', $events);
     }
 
     public function leave(Request $request, Group $group)

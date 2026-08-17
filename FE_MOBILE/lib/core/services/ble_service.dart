@@ -583,11 +583,11 @@ class BleService {
   }
 
   /// Broadcast SOS signal via BLE mesh. Uses the shared codec so peers can
-  /// attribute the alert to this device. Coordinates never leave the device
-  /// over BLE; SOS location is persisted locally.
+  /// attribute the alert to this device. Coordinates are optional and never
+  /// leave the device over BLE; SOS location is persisted locally.
   Future<void> broadcastSos({
-    required double lat,
-    required double lng,
+    double? lat,
+    double? lng,
     required int userId,
   }) async {
     final deviceId = await localDeviceId;

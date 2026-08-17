@@ -321,3 +321,25 @@ class IncomingSosAlert {
 
   String get roleLabel => isLeader ? 'HOST' : 'MEMBER';
 }
+
+/// Satu event SOS ACTIVE dalam sebuah grup (dari backend `GET /groups/{id}/sos`).
+/// Dipakai dashboard SOS untuk menampilkan daftar member yang sedang SOS.
+class GroupSosEntry {
+  const GroupSosEntry({
+    required this.id,
+    required this.memberName,
+    required this.occurredAt,
+    this.userId,
+    this.latitude,
+    this.longitude,
+  });
+
+  final String id;
+  final String memberName;
+  final String? userId;
+  final DateTime occurredAt;
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasLocation => latitude != null && longitude != null;
+}

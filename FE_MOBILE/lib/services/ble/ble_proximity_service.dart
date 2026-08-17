@@ -17,11 +17,7 @@ abstract class BleProximityService extends ChangeNotifier {
   Future<void> startHost();
   Future<void> stopHost();
   Future<void> scanForMembers();
-  Future<void> broadcastSos({
-    required double lat,
-    required double lng,
-    required int userId,
-  });
+  Future<void> broadcastSos({double? lat, double? lng, required int userId});
   void simulateMemberStatus(String memberId, SafetyStatus status);
 
   static BleProximityService create({real.BleService? realBle}) {
@@ -90,8 +86,8 @@ class MockBleService extends BleProximityService {
 
   @override
   Future<void> broadcastSos({
-    required double lat,
-    required double lng,
+    double? lat,
+    double? lng,
     required int userId,
   }) async {
     final payload = 'SOS:${DateTime.now().toIso8601String()}';
@@ -173,11 +169,8 @@ class RealBleService extends BleProximityService {
   Future<void> scanForMembers() => _ble.scanDevices();
 
   @override
-  Future<void> broadcastSos({
-    required double lat,
-    required double lng,
-    required int userId,
-  }) => _ble.broadcastSos(lat: lat, lng: lng, userId: userId);
+  Future<void> broadcastSos({double? lat, double? lng, required int userId}) =>
+      _ble.broadcastSos(lat: lat, lng: lng, userId: userId);
 
   @override
   void simulateMemberStatus(String memberId, SafetyStatus status) {

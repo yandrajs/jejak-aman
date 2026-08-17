@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/colors.dart';
 import '../../../app/theme/radius.dart';
 import '../../../app/theme/spacing.dart';
+import '../../../data/models/safety_models.dart';
 import '../../../services/safety/safety_monitor_service.dart';
 import '../../../shared/components/dialogs/sos_confirmation_modal.dart';
 import '../../../shared/components/headers/jejakaman_status_bar.dart';
@@ -92,30 +93,60 @@ class _SosScreenState extends State<SosScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
-            ),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.wifi_off, color: AppColors.error),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Perangkat tidak memiliki koneksi internet. Informasi darurat tersimpan di perangkat dan dapat digunakan saat koneksi tersedia.',
-                    style: TextStyle(
-                      color: AppColors.onSurfaceVariant,
-                      height: 1.4,
+          if (active)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.errorContainer.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.3),
+                ),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.notification_important, color: AppColors.error),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'SOS aktif dan dikirim ke grup serta kontak darurat. '
+                      'Tahan tombol untuk mengirim ulang.',
+                      style: TextStyle(
+                        color: AppColors.onErrorContainer,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainer,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                border: Border.all(color: AppColors.outlineVariant),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: AppColors.onSurfaceVariant),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Tekan dan tahan tombol SOS untuk mengirim sinyal darurat '
+                      'ke grup dan kontak darurat.',
+                      style: TextStyle(
+                        color: AppColors.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 28),
           Center(
             child: GestureDetector(
@@ -242,6 +273,15 @@ class _SosScreenState extends State<SosScreen> {
             ),
           ],
           const SizedBox(height: 28),
+          if (safety.groupSos.isNotEmpty) ...[
+            const Text(
+              'SOS Grup Aktif',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+            ),
+            const Divider(),
+            for (final entry in safety.groupSos) _GroupSosTile(entry: entry),
+            const SizedBox(height: 12),
+          ],
           const Text(
             'Data Tersimpan',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
@@ -291,9 +331,101 @@ class _SosScreenState extends State<SosScreen> {
           const SizedBox(height: 8),
           Text(
             'Kontak darurat tersimpan di perangkat.',
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.onSurfaceVariant,
               fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupSosTile extends StatelessWidget {
+  const _GroupSosTile({required this.entry});
+
+  final GroupSosEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = entry.occurredAt.toLocal();
+    final time =
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} '
+        '• ${t.day}/${t.month}/${t.year}';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.errorContainer.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.sos, color: AppColors.error, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.memberName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  time,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+                if (entry.hasLocation)
+                  Text(
+                    '${entry.latitude!.toStringAsFixed(5)}, ${entry.longitude!.toStringAsFixed(5)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  const Text(
+                    'Lokasi belum tersedia',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.error,
+              borderRadius: AppRadius.pill,
+            ),
+            child: const Text(
+              'ACTIVE',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
             ),
           ),
         ],
@@ -335,13 +467,17 @@ class _DataCard extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: AppColors.onSurfaceVariant),
               const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1,
-                  color: AppColors.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    letterSpacing: 1,
+                    color: AppColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -349,6 +485,8 @@ class _DataCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
@@ -357,6 +495,8 @@ class _DataCard extends StatelessWidget {
           footerWidget ??
               Text(
                 footer ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: AppColors.outline),
               ),
         ],

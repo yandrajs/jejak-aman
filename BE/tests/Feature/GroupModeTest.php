@@ -482,4 +482,60 @@ class GroupModeTest extends TestCase
         $ids = collect($index->json('data'))->pluck('id')->all();
         $this->assertNotContains($create['id'], $ids);
     }
+
+    public function test_member_can_send_group_sos_and_other_member_sees_it(): void
+    {
+        $leader = User::factory()->create(['name' => 'Leader A']);
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'SOS Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $member = User::factory()->create(['name' => 'Member B']);
+        Sanctum::actingAs($member);
+        $this->postJson('/api/v1/groups/join', ['code' => $create['code']])->assertOk();
+
+        // Member B kirim SOS ke grup.
+        $sos = $this->postJson("/api/v1/groups/{$create['id']}/sos", [
+            'latitude' => -6.2,
+            'longitude' => 106.8,
+            'client_uuid' => '5f2c90ce-8b9a-4d6a-9f3c-1a2b3c4d5e6f',
+        ]);
+        $sos->assertStatus(201);
+        $this->assertSame('sos_activated', $sos->json('data.type'));
+        $this->assertSame('active', $sos->json('data.status'));
+        $this->assertSame((int) $create['id'], (int) $sos->json('data.group_id'));
+
+        // Leader A (member lain) ambil daftar SOS grup → melihat SOS dari B.
+        Sanctum::actingAs($leader);
+        $list = $this->getJson("/api/v1/groups/{$create['id']}/sos")->assertOk();
+        $events = collect($list->json('data'));
+        $this->assertCount(1, $events);
+        $target = $events->first();
+        $this->assertSame('sos_activated', $target['type']);
+        $this->assertSame((int) $member->id, (int) $target['user_id']);
+        $this->assertSame('Member B', $target['user']['name']);
+    }
+
+    public function test_group_sos_requires_membership(): void
+    {
+        $leader = User::factory()->create();
+        Sanctum::actingAs($leader);
+        ['expedition' => $expedition] = $this->seedGroupContext($leader);
+
+        $create = $this->postJson('/api/v1/groups', [
+            'expedition_id' => $expedition->id,
+            'name' => 'Locked SOS Group',
+            'member_limit' => 20,
+        ])->json('data');
+
+        $outsider = User::factory()->create();
+        Sanctum::actingAs($outsider);
+        $this->postJson("/api/v1/groups/{$create['id']}/sos")->assertStatus(403);
+        $this->getJson("/api/v1/groups/{$create['id']}/sos")->assertStatus(403);
+    }
 }

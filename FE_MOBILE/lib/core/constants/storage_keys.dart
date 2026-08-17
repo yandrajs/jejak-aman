@@ -8,4 +8,5 @@ abstract final class StorageKeys {
   static const String offlineMapPath = 'offline_map_path';
   static const String activeTripId = 'active_trip_id';
   static const String activeGroup = 'active_group';
+  static const String apiBaseUrl = 'api_base_url';
 }

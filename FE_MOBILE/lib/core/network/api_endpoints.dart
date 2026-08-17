@@ -14,6 +14,7 @@ abstract final class ApiEndpoints {
   static String startGroupSession(String id) => 'groups/$id/session/start';
   static String finishGroupSession(String id) => 'groups/$id/session/finish';
   static String groupLocation(String id) => 'groups/$id/locations';
+  static String groupSos(String id) => 'groups/$id/sos';
   static const joinGroup = 'groups/join';
   static String leaveGroup(String id) => 'groups/$id/leave';
   static const emergencyContacts = 'emergency-contacts';

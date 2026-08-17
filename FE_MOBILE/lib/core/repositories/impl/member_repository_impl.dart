@@ -124,6 +124,35 @@ class MemberRepositoryImpl implements MemberRepository {
       _api.put(ApiEndpoints.profile, data: {'device_id': deviceId});
 
   @override
+  Future<void> reportGroupSos(
+    String groupId, {
+    double? latitude,
+    double? longitude,
+    DateTime? recordedAt,
+  }) async {
+    await _api.post(
+      ApiEndpoints.groupSos(groupId),
+      data: {
+        'latitude': latitude,
+        'longitude': longitude,
+        'recorded_at': recordedAt?.toIso8601String(),
+      },
+    );
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getGroupSos(String groupId) async {
+    final response = await _api.get(ApiEndpoints.groupSos(groupId));
+    final raw = response.data;
+    final list = raw is Map
+        ? (raw['data'] as List<dynamic>? ?? const [])
+        : (raw as List<dynamic>);
+    return list
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList(growable: false);
+  }
+
+  @override
   Future<List<SosAlertModel>> getGroupAlerts(String groupId) async {
     final response = await _api.get(ApiEndpoints.groupAlerts(groupId));
     final list = response.data as List<dynamic>;

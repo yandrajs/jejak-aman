@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/constants/storage_keys.dart';
@@ -84,6 +85,15 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
   bool _pendingDisconnectAlert = false;
   bool _sessionEndedByHost = false;
   IncomingSosAlert? _remoteSos;
+
+  /// Dedup SOS grup dari backend: id event yang sudah ditampilkan. Satu SOS
+  /// hanya diproses sekali walau polling mengembalikan event yang sama.
+  final Set<String> _seenGroupSosIds = {};
+
+  /// Daftar SOS ACTIVE grup (dari backend) untuk dashboard SOS.
+  List<GroupSosEntry> _groupSos = const [];
+
+  List<GroupSosEntry> get groupSos => List.unmodifiable(_groupSos);
 
   /// Progress checkpoint solo session (diisi saat restore / mulai sesi solo).
   SoloProgress? _soloProgress;
@@ -566,6 +576,22 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  /// userId pengirim SOS yang ANDAL: pakai `localUserId`; bila kosong,
+  /// ambil dari member LOKAL di `_members` (identity self dari API). Ini
+  /// mencegah payload SOS berisi `userId=0` (yang membuat host/member lain
+  /// tidak bisa mengenali pengirim → SOS satu arah).
+  int _senderUserId() {
+    final parsed = int.tryParse(localUserId ?? '');
+    if (parsed != null && parsed > 0) return parsed;
+    for (final m in _members) {
+      if (m.isLocal) {
+        final id = int.tryParse(m.userId ?? '');
+        if (id != null && id > 0) return id;
+      }
+    }
+    return 0;
+  }
+
   Future<void> triggerSos() async {
     // Guard: sekali tombol ditekan => SATU event SOS aktif. Pengulangan tanpa
     // reset (misal dari BLE echo / double-tap) tidak membuat event baru.
@@ -578,13 +604,40 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
         body: 'SOS aktif lokal tanpa koordinat.',
       );
     }
-    if (point != null) {
-      final userId = int.tryParse(localUserId ?? '') ?? 0;
-      await ble.broadcastSos(
-        lat: point.latitude,
-        lng: point.longitude,
-        userId: userId,
+    // Broadcast SOS TANPA syarat GPS fix. Koordinat hanya untuk persist lokal;
+    // payload BLE SOS tidak membawa lat/lng, jadi GPS yang belum fix TIDAK
+    // boleh menghentikan pengiriman sinyal darurat (bug SOS satu arah).
+    final userId = _senderUserId();
+    if (kDebugMode) {
+      debugPrint(
+        '[SOS DEBUG] send userId=$userId gps=${point == null ? 'null' : '${point.latitude},${point.longitude}'}',
       );
+    }
+    await ble.broadcastSos(
+      lat: point?.latitude,
+      lng: point?.longitude,
+      userId: userId,
+    );
+
+    // BACKEND-AS-HUB: SOS juga dikirim ke GRUP (bukan hanya BLE per-device).
+    // Semua member polling grup mengambil event yang sama → tidak ada lagi
+    // komunikasi SOS yang bergantung pada koneksi BLE satu arah.
+    final repo = memberRepository;
+    final gid = groupId;
+    if (repo != null && gid != null && gid.isNotEmpty) {
+      try {
+        await repo
+            .reportGroupSos(
+              gid,
+              latitude: point?.latitude,
+              longitude: point?.longitude,
+              recordedAt: DateTime.now(),
+            )
+            .timeout(const Duration(seconds: 8));
+      } catch (e) {
+        // Offline → SOS lokal tetap aktif & sync outbox fallback.
+        debugPrint('[group] report group SOS failed: $e');
+      }
     }
     notifications.showLocal(
       title: 'SOS LOCAL ACTIVE',
@@ -647,6 +700,8 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     _pendingDisconnectAlert = false;
     _alertShownForOutOfRange = false;
     _remoteSos = null;
+    _seenGroupSosIds.clear();
+    _groupSos = const [];
     if (mode == HikingMode.group) {
       await clearActiveGroup();
       _groupBle?.dispose();
@@ -700,6 +755,8 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     _alertShownForOutOfRange = false;
     _sessionEndedByHost = false;
     _remoteSos = null;
+    _seenGroupSosIds.clear();
+    _groupSos = const [];
 
     if (groupIdBefore != null) {
       await clearActiveGroup();
@@ -707,6 +764,58 @@ class SafetyMonitorService extends ChangeNotifier with WidgetsBindingObserver {
     _groupBle?.dispose();
     _groupBle = null;
     mode = HikingMode.solo;
+    notifyListeners();
+  }
+
+  /// Proses daftar SOS ACTIVE grup dari backend. Satu event hanya diproses
+  /// sekali (dedup by event id). Daftar lengkap disimpan untuk dashboard SOS;
+  /// SOS dari member lain juga di-queue sebagai incoming (sheet).
+  void ingestGroupSos(List<Map<String, dynamic>> events) {
+    final rebuilt = <GroupSosEntry>[];
+    for (final e in events) {
+      final id = '${e['id'] ?? e['client_uuid'] ?? ''}';
+      final user = e['user'] is Map
+          ? Map<String, dynamic>.from(e['user'] as Map)
+          : <String, dynamic>{};
+      final senderId = '${e['user_id'] ?? ''}';
+      final atRaw = '${e['occurred_at'] ?? ''}';
+      final at = atRaw.isEmpty ? DateTime.now() : DateTime.tryParse(atRaw);
+
+      rebuilt.add(
+        GroupSosEntry(
+          id: id,
+          memberName: '${user['name'] ?? 'Anggota'}',
+          userId: senderId.isEmpty ? null : senderId,
+          occurredAt: at ?? DateTime.now(),
+          latitude: (e['latitude'] as num?)?.toDouble(),
+          longitude: (e['longitude'] as num?)?.toDouble(),
+        ),
+      );
+
+      if (id.isEmpty || _seenGroupSosIds.contains(id)) continue;
+      _seenGroupSosIds.add(id);
+
+      // Jangan tampilkan event milik sendiri sebagai incoming.
+      if (senderId.isNotEmpty && senderId == localUserId) continue;
+
+      final name = '${user['name'] ?? 'Anggota'}';
+      final lat = (e['latitude'] as num?)?.toDouble();
+      final lng = (e['longitude'] as num?)?.toDouble();
+
+      _remoteSos = IncomingSosAlert(
+        memberId: '${e['group_member_id'] ?? senderId}',
+        memberName: name,
+        userId: senderId,
+        receivedAt: at ?? DateTime.now(),
+        latitude: lat,
+        longitude: lng,
+        lastLocationAt: at,
+      );
+      if (kDebugMode) {
+        debugPrint('[SOS DEBUG] ingest group id=$id from=$senderId name=$name');
+      }
+    }
+    _groupSos = List.unmodifiable(rebuilt);
     notifyListeners();
   }
 

@@ -33,6 +33,8 @@ Route::prefix('v1')->group(function () {
         Route::post('groups/{group}/session/finish', [GroupController::class, 'finishSession']);
         Route::post('groups/{group}/locations', [GroupController::class, 'updateLocation']);
         Route::delete('groups/{group}/leave', [GroupController::class, 'leave']);
+        Route::post('groups/{group}/sos', [GroupController::class, 'sos']);
+        Route::get('groups/{group}/sos', [GroupController::class, 'sosList']);
 
         Route::apiResource('emergency-contacts', \App\Http\Controllers\Api\EmergencyContactController::class);
         Route::get('hiking-sessions', [\App\Http\Controllers\Api\HikingSessionController::class, 'index']);

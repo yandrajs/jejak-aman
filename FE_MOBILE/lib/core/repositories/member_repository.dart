@@ -20,6 +20,13 @@ abstract class MemberRepository {
     required double longitude,
     required DateTime recordedAt,
   });
+  Future<void> reportGroupSos(
+    String groupId, {
+    double? latitude,
+    double? longitude,
+    DateTime? recordedAt,
+  });
+  Future<List<Map<String, dynamic>>> getGroupSos(String groupId);
   Future<void> registerDevice(String deviceId);
   Future<List<SosAlertModel>> getGroupAlerts(String groupId);
 }
